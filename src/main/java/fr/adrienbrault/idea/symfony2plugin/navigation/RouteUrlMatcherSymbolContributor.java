@@ -1,7 +1,6 @@
 package fr.adrienbrault.idea.symfony2plugin.navigation;
 
 import consulo.annotation.component.ExtensionImpl;
-import consulo.application.util.function.Processor;
 import consulo.content.scope.SearchScope;
 import consulo.ide.navigation.GotoSymbolContributor;
 import consulo.language.psi.PsiElement;
@@ -9,15 +8,16 @@ import consulo.language.psi.search.FindSymbolParameters;
 import consulo.language.psi.stub.IdFilter;
 import consulo.navigation.NavigationItem;
 import consulo.project.Project;
+import consulo.util.lang.Pair;
 import fr.adrienbrault.idea.symfony2plugin.Symfony2Icons;
 import fr.adrienbrault.idea.symfony2plugin.Symfony2ProjectComponent;
 import fr.adrienbrault.idea.symfony2plugin.routing.Route;
 import fr.adrienbrault.idea.symfony2plugin.routing.RouteHelper;
-import consulo.util.lang.Pair;
 import org.jspecify.annotations.Nullable;
 
 import java.util.HashSet;
 import java.util.Set;
+import java.util.function.Predicate;
 
 /**
  * @author Daniel Espendiller <daniel@espendiller.net>
@@ -28,7 +28,7 @@ public class RouteUrlMatcherSymbolContributor implements GotoSymbolContributor {
      * The typed pattern itself is a name when it is a URL path matching a route path, like {@code /blog/hello} for {@code /blog/{slug}}
      */
     @Override
-    public void processNames(Processor<String> processor, FindSymbolParameters parameters) {
+    public void processNames(Predicate<String> processor, FindSymbolParameters parameters) {
         Project project = parameters.getProject();
         if (!Symfony2ProjectComponent.isEnabled(project)) {
             return;
@@ -36,16 +36,16 @@ public class RouteUrlMatcherSymbolContributor implements GotoSymbolContributor {
 
         String name = parameters.getLocalPatternName();
         if (RouteHelper.hasRoutesForPathWithPlaceholderMatch(project, name)) {
-            processor.process(name);
+            processor.test(name);
         }
     }
 
     @Override
-    public void processNames(Processor<String> processor, SearchScope scope, @Nullable IdFilter filter) {
+    public void processNames(Predicate<String> processor, SearchScope scope, @Nullable IdFilter filter) {
     }
 
     @Override
-    public void processElementsWithName(String name, Processor<NavigationItem> processor, FindSymbolParameters parameters) {
+    public void processElementsWithName(String name, Predicate<NavigationItem> processor, FindSymbolParameters parameters) {
         Project project = parameters.getProject();
         if (!Symfony2ProjectComponent.isEnabled(project)) {
             return;
@@ -59,7 +59,7 @@ public class RouteUrlMatcherSymbolContributor implements GotoSymbolContributor {
                 continue;
             }
 
-            processor.process(
+            processor.test(
                 NavigationItemPresentableOverwrite.create(
                     target,
                     route.getPathPresentable(),

@@ -1,8 +1,9 @@
 package fr.adrienbrault.idea.symfony2plugin.ux;
 
 import com.jetbrains.php.lang.psi.elements.PhpClass;
+import com.jetbrains.twig.icons.TwigIcons;
+import consulo.annotation.access.RequiredReadAction;
 import consulo.annotation.component.ExtensionImpl;
-import consulo.application.util.function.Processor;
 import consulo.content.scope.SearchScope;
 import consulo.ide.navigation.GotoSymbolContributor;
 import consulo.language.icon.IconDescriptorUpdaters;
@@ -15,13 +16,14 @@ import consulo.project.Project;
 import fr.adrienbrault.idea.symfony2plugin.Symfony2ProjectComponent;
 import fr.adrienbrault.idea.symfony2plugin.navigation.NavigationItemExStateless;
 import fr.adrienbrault.idea.symfony2plugin.util.UxUtil;
-import com.jetbrains.twig.icons.TwigIcons;
 import org.jspecify.annotations.Nullable;
+
+import java.util.function.Predicate;
 
 @ExtensionImpl
 public class UxComponentSymbolContributor implements GotoSymbolContributor {
     @Override
-    public void processNames(Processor<String> processor, SearchScope scope, @Nullable IdFilter filter) {
+    public void processNames(Predicate<String> processor, SearchScope scope, @Nullable IdFilter filter) {
         Project project = ((GlobalSearchScope) scope).getProject();
         if (project == null) {
             return;
@@ -32,19 +34,20 @@ public class UxComponentSymbolContributor implements GotoSymbolContributor {
         }
 
         for (UxUtil.TwigComponent twigComponent : UxUtil.getAllComponentNames(project)) {
-            processor.process(twigComponent.name());
+            processor.test(twigComponent.name());
         }
     }
 
     @Override
-    public void processElementsWithName(String name, Processor<NavigationItem> processor, FindSymbolParameters parameters) {
+    @RequiredReadAction
+    public void processElementsWithName(String name, Predicate<NavigationItem> processor, FindSymbolParameters parameters) {
         Project project = parameters.getProject();
         if (!Symfony2ProjectComponent.isEnabled(project)) {
             return;
         }
 
         for (PhpClass component : UxUtil.getTwigComponentPhpClasses(project, name)) {
-            processor.process(
+            processor.test(
                 NavigationItemExStateless.create(
                     component,
                     name,
@@ -56,7 +59,7 @@ public class UxComponentSymbolContributor implements GotoSymbolContributor {
         }
 
         for (PsiFile component : UxUtil.getComponentTemplates(project, name)) {
-            processor.process(
+            processor.test(
                 NavigationItemExStateless.create(
                     component,
                     name,

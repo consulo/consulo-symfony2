@@ -1,7 +1,7 @@
 package fr.adrienbrault.idea.symfony2plugin.doctrine.metadata.type.util;
 
 import com.jetbrains.php.lang.psi.elements.PhpClass;
-import consulo.application.util.function.Processor;
+import consulo.annotation.access.RequiredReadAction;
 import consulo.language.psi.PsiElement;
 import consulo.project.Project;
 import consulo.util.lang.Pair;
@@ -13,16 +13,17 @@ import fr.adrienbrault.idea.symfony2plugin.util.PhpIndexUtil;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.function.Predicate;
 
 /**
  * @author Daniel Espendiller <daniel@espendiller.net>
  */
 public class DoctrineMetadataTypeUtil {
-
     public static final String DBAL_TYPE = "Doctrine\\DBAL\\Types\\Type";
     public static final String COUCHDB_TYPE = "Doctrine\\ODM\\CouchDB\\Types\\Type";
     public static final String MONGODB_TYPE = "Doctrine\\ODM\\MongoDB\\Types\\Type";
 
+    @RequiredReadAction
     public static Collection<String> getTypeClassesByScopeWithAllFallback(PsiElement psiElement) {
         DoctrineManagerEnum manager = DoctrineMetadataUtil.findManagerByScope(psiElement);
         if(manager != null) {
@@ -54,7 +55,7 @@ public class DoctrineMetadataTypeUtil {
         );
     }
 
-    public static void visitType(Project project, Collection<String> typeInterfaces, Processor<Pair<PhpClass, String>> processor) {
+    public static void visitType(Project project, Collection<String> typeInterfaces, Predicate<Pair<PhpClass, String>> processor) {
         for (String typeInterface : typeInterfaces) {
             for (PhpClass phpClass : PhpIndexUtil.getAllSubclasses(project, typeInterface)) {
                 String name = PhpElementsUtil.getMethodReturnAsString(phpClass, "getName");
@@ -72,7 +73,7 @@ public class DoctrineMetadataTypeUtil {
                     continue;
                 }
 
-                processor.process(Pair.create(phpClass, name));
+                processor.test(Pair.create(phpClass, name));
             }
         }
     }

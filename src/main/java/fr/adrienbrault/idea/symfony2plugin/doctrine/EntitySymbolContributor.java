@@ -1,7 +1,6 @@
 package fr.adrienbrault.idea.symfony2plugin.doctrine;
 
 import consulo.annotation.component.ExtensionImpl;
-import consulo.application.util.function.Processor;
 import consulo.content.scope.SearchScope;
 import consulo.ide.navigation.GotoSymbolContributor;
 import consulo.language.psi.scope.GlobalSearchScope;
@@ -15,13 +14,15 @@ import fr.adrienbrault.idea.symfony2plugin.navigation.NavigationItemExStateless;
 import fr.adrienbrault.idea.symfony2plugin.util.dict.DoctrineModel;
 import org.jspecify.annotations.Nullable;
 
+import java.util.function.Predicate;
+
 /**
  * @author Daniel Espendiller <daniel@espendiller.net>
  */
 @ExtensionImpl
 public class EntitySymbolContributor implements GotoSymbolContributor {
     @Override
-    public void processNames(Processor<String> processor, SearchScope scope, @Nullable IdFilter filter) {
+    public void processNames(Predicate<String> processor, SearchScope scope, @Nullable IdFilter filter) {
         Project project = ((GlobalSearchScope) scope).getProject();
         if (project == null) {
             return;
@@ -32,12 +33,12 @@ public class EntitySymbolContributor implements GotoSymbolContributor {
         }
 
         for (DoctrineModel doctrineModel : EntityHelper.getModelClasses(project)) {
-            processor.process(doctrineModel.getPhpClass().getName());
+            processor.test(doctrineModel.getPhpClass().getName());
         }
     }
 
     @Override
-    public void processElementsWithName(String name, Processor<NavigationItem> processor, FindSymbolParameters parameters) {
+    public void processElementsWithName(String name, Predicate<NavigationItem> processor, FindSymbolParameters parameters) {
         Project project = parameters.getProject();
         if (!Symfony2ProjectComponent.isEnabled(project)) {
             return;
@@ -47,6 +48,6 @@ public class EntitySymbolContributor implements GotoSymbolContributor {
             .map(DoctrineModel::getPhpClass)
             .distinct()
             .filter(phpClass -> name.equals(phpClass.getName()))
-            .forEach(phpClass -> processor.process(NavigationItemExStateless.create(phpClass, name, Symfony2Icons.DOCTRINE, "Entity", false)));
+            .forEach(phpClass -> processor.test(NavigationItemExStateless.create(phpClass, name, Symfony2Icons.DOCTRINE, "Entity", false)));
     }
 }

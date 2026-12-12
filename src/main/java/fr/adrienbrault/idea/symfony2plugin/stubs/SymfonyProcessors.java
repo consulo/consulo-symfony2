@@ -1,28 +1,25 @@
 package fr.adrienbrault.idea.symfony2plugin.stubs;
 
-import consulo.project.Project;
-import consulo.language.psi.scope.GlobalSearchScope;
-import consulo.application.util.function.Processor;
-import consulo.language.psi.stub.FileBasedIndex;
 import consulo.index.io.ID;
+import consulo.language.psi.scope.GlobalSearchScope;
+import consulo.language.psi.stub.FileBasedIndex;
+import consulo.project.Project;
 import fr.adrienbrault.idea.symfony2plugin.stubs.util.IndexUtil;
 
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.Set;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
 /**
  * @author Daniel Espendiller <daniel@espendiller.net>
  */
 public class SymfonyProcessors {
-
     @Deprecated
-    public static class CollectProjectUniqueKeys implements Processor<String> {
+    public static class CollectProjectUniqueKeys implements Predicate<String> {
         final Project project;
-
         final ID<String, ?>  id;
-
         final Set<String> stringSet;
 
         @Deprecated
@@ -33,28 +30,24 @@ public class SymfonyProcessors {
         }
 
         @Override
-        public boolean process(String s) {
+        public boolean test(String s) {
             this.stringSet.add(s);
             return true;
         }
 
         public Set<String> getResult() {
             return stringSet.stream()
-                .filter(
-                    s -> !FileBasedIndex.getInstance().getContainingFiles(id, s, GlobalSearchScope.allScope(project)).isEmpty())
+                .filter(s -> !FileBasedIndex.getInstance().getContainingFiles(id, s, GlobalSearchScope.allScope(project)).isEmpty())
                 .collect(Collectors.toSet()
             );
         }
     }
 
     @Deprecated
-    public static class CollectProjectUniqueKeysStrong implements Processor<String> {
+    public static class CollectProjectUniqueKeysStrong implements Predicate<String> {
         final Project project;
-
         final ID<String, ?>  id;
-
         final Set<String> stringSet;
-
         final Collection<String> strongKeys;
 
         @Deprecated
@@ -66,7 +59,7 @@ public class SymfonyProcessors {
         }
 
         @Override
-        public boolean process(String s) {
+        public boolean test(String s) {
             if(!strongKeys.contains(s)) {
                 this.stringSet.add(s);
             }

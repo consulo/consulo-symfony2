@@ -1,7 +1,6 @@
 package fr.adrienbrault.idea.symfony2plugin.navigation;
 
 import consulo.annotation.component.ExtensionImpl;
-import consulo.application.util.function.Processor;
 import consulo.content.scope.SearchScope;
 import consulo.ide.navigation.GotoSymbolContributor;
 import consulo.language.psi.PsiElement;
@@ -16,13 +15,15 @@ import fr.adrienbrault.idea.symfony2plugin.util.SymfonyCommandUtil;
 import fr.adrienbrault.idea.symfony2plugin.util.dict.SymfonyCommand;
 import org.jspecify.annotations.Nullable;
 
+import java.util.function.Predicate;
+
 /**
  * @author Daniel Espendiller <daniel@espendiller.net>
  */
 @ExtensionImpl
 public class SymfonyCommandSymbolContributor implements GotoSymbolContributor {
     @Override
-    public void processNames(Processor<String> processor, SearchScope scope, @Nullable IdFilter filter) {
+    public void processNames(Predicate<String> processor, SearchScope scope, @Nullable IdFilter filter) {
         Project project = scope instanceof ProjectAwareSearchScope projectAwareScope ? projectAwareScope.getProject() : null;
         if (project == null) {
             return;
@@ -32,12 +33,12 @@ public class SymfonyCommandSymbolContributor implements GotoSymbolContributor {
         }
 
         for (SymfonyCommand command : SymfonyCommandUtil.getCommands(project)) {
-            processor.process(command.getName());
+            processor.test(command.getName());
         }
     }
 
     @Override
-    public void processElementsWithName(String name, Processor<NavigationItem> processor, FindSymbolParameters parameters) {
+    public void processElementsWithName(String name, Predicate<NavigationItem> processor, FindSymbolParameters parameters) {
         Project project = parameters.getProject();
         if (!Symfony2ProjectComponent.isEnabled(project)) {
             return;
@@ -50,7 +51,7 @@ public class SymfonyCommandSymbolContributor implements GotoSymbolContributor {
 
             PsiElement target = SymfonyCommandUtil.resolveCommandTarget(project, command);
             if (target != null) {
-                processor.process(NavigationItemExStateless.create(target, name, Symfony2Icons.SYMFONY, "Command", true));
+                processor.test(NavigationItemExStateless.create(target, name, Symfony2Icons.SYMFONY, "Command", true));
             }
         }
     }

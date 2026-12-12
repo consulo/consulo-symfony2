@@ -1,15 +1,5 @@
 package fr.adrienbrault.idea.symfony2plugin.tests.routing;
 
-import org.junit.jupiter.api.Test;
-
-import consulo.xml.language.XmlFileType;
-import consulo.util.lang.function.Condition;
-import consulo.language.psi.PsiElement;
-import consulo.language.psi.PsiFileFactory;
-import consulo.language.psi.PsiManager;
-import consulo.language.psi.util.PsiTreeUtil;
-import consulo.xml.language.psi.XmlFile;
-import consulo.util.collection.ContainerUtil;
 import com.jetbrains.php.lang.PhpFileType;
 import com.jetbrains.php.lang.psi.PhpFile;
 import com.jetbrains.php.lang.psi.PhpPsiElementFactory;
@@ -17,6 +7,13 @@ import com.jetbrains.php.lang.psi.elements.Function;
 import com.jetbrains.php.lang.psi.elements.Method;
 import com.jetbrains.php.lang.psi.elements.MethodReference;
 import com.jetbrains.php.lang.psi.elements.PhpClass;
+import consulo.language.psi.PsiElement;
+import consulo.language.psi.PsiFileFactory;
+import consulo.language.psi.PsiManager;
+import consulo.language.psi.util.PsiTreeUtil;
+import consulo.util.collection.ContainerUtil;
+import consulo.xml.language.XmlFileType;
+import consulo.xml.language.psi.XmlFile;
 import fr.adrienbrault.idea.symfony2plugin.routing.Route;
 import fr.adrienbrault.idea.symfony2plugin.routing.RouteHelper;
 import fr.adrienbrault.idea.symfony2plugin.stubs.dict.StubIndexedRoute;
@@ -24,8 +21,10 @@ import fr.adrienbrault.idea.symfony2plugin.tests.SymfonyLightCodeInsightFixtureT
 import fr.adrienbrault.idea.symfony2plugin.util.PhpElementsUtil;
 import fr.adrienbrault.idea.symfony2plugin.util.yaml.YamlPsiElementFactory;
 import org.jetbrains.yaml.psi.YAMLDocument;
+import org.junit.jupiter.api.Test;
 
 import java.util.*;
+import java.util.function.Predicate;
 
 /**
  * @author Daniel Espendiller <daniel@espendiller.net>
@@ -871,8 +870,7 @@ public class RouteHelperTest extends SymfonyLightCodeInsightFixtureTestCase {
         return (XmlFile) PsiFileFactory.getInstance(getProject()).createFileFromText("DUMMY__." + XmlFileType.INSTANCE.getDefaultExtension(), XmlFileType.INSTANCE, content);
     }
 
-    private static class MyEqualStubIndexedRouteCondition implements Condition<StubIndexedRoute> {
-
+    private static class MyEqualStubIndexedRouteCondition implements Predicate<StubIndexedRoute> {
         private final String routeName;
 
         public MyEqualStubIndexedRouteCondition(String routeName) {
@@ -880,7 +878,7 @@ public class RouteHelperTest extends SymfonyLightCodeInsightFixtureTestCase {
         }
 
         @Override
-        public boolean value(StubIndexedRoute stubIndexedRoute) {
+        public boolean test(StubIndexedRoute stubIndexedRoute) {
             return stubIndexedRoute.getName().equals(this.routeName);
         }
     }

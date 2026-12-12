@@ -2,7 +2,6 @@ package fr.adrienbrault.idea.symfony2plugin.tests.intentions.yaml.dic;
 
 import com.intellij.openapi.application.ApplicationManager;
 import com.intellij.openapi.command.CommandProcessor;
-import com.intellij.openapi.util.Condition;
 import com.intellij.psi.util.PsiTreeUtil;
 import com.intellij.util.containers.ContainerUtil;
 import fr.adrienbrault.idea.symfony2plugin.intentions.yaml.dict.YamlUpdateArgumentServicesCallback;
@@ -85,8 +84,7 @@ public class YamlUpdateArgumentServicesCallbackTest extends SymfonyLightCodeInsi
         );
     }
 
-    public static class YAMLKeyValueCondition implements Condition<YAMLKeyValue> {
-
+    public static class YAMLKeyValueCondition implements Predicate<YAMLKeyValue> {
         @NotNull
         private final String key;
 
@@ -95,7 +93,7 @@ public class YamlUpdateArgumentServicesCallbackTest extends SymfonyLightCodeInsi
         }
 
         @Override
-        public boolean value(YAMLKeyValue yamlKeyValue) {
+        public boolean test(YAMLKeyValue yamlKeyValue) {
             return key.equals(yamlKeyValue.getKeyText());
         }
     }

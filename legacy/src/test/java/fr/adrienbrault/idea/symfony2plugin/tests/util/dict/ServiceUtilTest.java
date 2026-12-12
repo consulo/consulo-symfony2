@@ -1,7 +1,6 @@
 package fr.adrienbrault.idea.symfony2plugin.tests.util.dict;
 
 import com.intellij.ide.highlighter.XmlFileType;
-import com.intellij.openapi.util.Condition;
 import com.intellij.util.containers.ContainerUtil;
 import com.jetbrains.php.lang.PhpFileType;
 import fr.adrienbrault.idea.symfony2plugin.dic.ContainerService;
@@ -13,6 +12,7 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Predicate;
 
 /**
  * @author Daniel Espendiller <daniel@espendiller.net>
@@ -101,8 +101,7 @@ public class ServiceUtilTest extends SymfonyLightCodeInsightFixtureTestCase {
         );
     }
 
-    private static class MyNameContainerServiceCondition implements Condition<ContainerService> {
-
+    private static class MyNameContainerServiceCondition implements Predicate<ContainerService> {
         @NotNull
         private final String serviceName;
 
@@ -111,7 +110,7 @@ public class ServiceUtilTest extends SymfonyLightCodeInsightFixtureTestCase {
         }
 
         @Override
-        public boolean value(ContainerService containerService) {
+        public boolean test(ContainerService containerService) {
             return containerService.getName().equals(this.serviceName);
         }
     }
