@@ -76,7 +76,7 @@ public class NavigationItemExStateless implements NavigationItem, ItemPresentati
     
     @Nullable
     @Override
-    public Image getIcon(boolean b) {
+    public Image getIcon() {
         return icon;
     }
 

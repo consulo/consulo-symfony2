@@ -52,8 +52,8 @@ public class NavigationItemPresentableOverwrite implements NavigationItem, ItemP
             }
 
             @Override
-            public @Nullable Image getIcon(boolean unused) {
-                return NavigationItemPresentableOverwrite.this.getIcon(unused);
+            public @Nullable Image getIcon() {
+                return NavigationItemPresentableOverwrite.this.getIcon();
             }
         };
     }
@@ -93,7 +93,7 @@ public class NavigationItemPresentableOverwrite implements NavigationItem, ItemP
     
     @Nullable
     @Override
-    public Image getIcon(boolean b) {
+    public Image getIcon() {
         return icon;
     }
 

@@ -104,7 +104,7 @@ public class NavigationItemEx implements NavigationItem, ItemPresentation {
 
     @Nullable
     @Override
-    public Image getIcon(boolean b) {
+    public Image getIcon() {
         return icon;
     }
 
