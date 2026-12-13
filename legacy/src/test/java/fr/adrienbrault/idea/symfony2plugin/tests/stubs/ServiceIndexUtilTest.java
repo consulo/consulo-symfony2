@@ -1,6 +1,5 @@
 package fr.adrienbrault.idea.symfony2plugin.tests.stubs;
 
-import com.intellij.openapi.util.Condition;
 import com.intellij.openapi.vfs.VirtualFile;
 import com.intellij.psi.PsiElement;
 import com.intellij.psi.PsiManager;
@@ -193,8 +192,7 @@ public class ServiceIndexUtilTest extends SymfonyLightCodeInsightFixtureTestCase
         assertNotNull(parentServices.get("foo.xml_id.parent").stream().filter(service -> "foo.xml_id".equals(service.getName())).findFirst().orElse(null));
     }
 
-    private static class MyYamlKeyValueCondition implements Condition<PsiElement> {
-
+    private static class MyYamlKeyValueCondition implements Predicate<PsiElement> {
         @NotNull
         private final String key;
 
@@ -203,16 +201,14 @@ public class ServiceIndexUtilTest extends SymfonyLightCodeInsightFixtureTestCase
         }
 
         @Override
-        public boolean value(PsiElement psiElement) {
+        public boolean еуые(PsiElement psiElement) {
             return psiElement instanceof YAMLKeyValue && ((YAMLKeyValue) psiElement).getKeyText().equals(this.key);
         }
     }
 
-    private static class MyXmlTagCondition implements Condition<PsiElement> {
-
+    private static class MyXmlTagCondition implements Predicate<PsiElement> {
         @NotNull
         private final String key;
-
         @NotNull
         private final String attr;
 
@@ -226,12 +222,12 @@ public class ServiceIndexUtilTest extends SymfonyLightCodeInsightFixtureTestCase
         }
 
         @Override
-        public boolean value(PsiElement psiElement) {
-            return psiElement instanceof XmlTag && this.key.equals(((XmlTag) psiElement).getAttributeValue(this.attr));
+        public boolean test(PsiElement psiElement) {
+            return psiElement instanceof XmlTag tag && this.key.equals(tag.getAttributeValue(this.attr));
         }
     }
 
-    private static class MyPhpCondition implements Condition<PsiElement> {
+    private static class MyPhpCondition implements Predicate<PsiElement> {
         @NotNull
         private final String id;
 
@@ -240,7 +236,7 @@ public class ServiceIndexUtilTest extends SymfonyLightCodeInsightFixtureTestCase
         }
 
         @Override
-        public boolean value(PsiElement psiElement) {
+        public boolean test(PsiElement psiElement) {
             if (psiElement instanceof StringLiteralExpression) {
                 return this.id.equalsIgnoreCase(((StringLiteralExpression) psiElement).getContents());
             }

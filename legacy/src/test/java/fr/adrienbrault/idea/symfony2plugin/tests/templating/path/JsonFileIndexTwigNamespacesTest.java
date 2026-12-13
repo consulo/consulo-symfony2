@@ -1,6 +1,5 @@
 package fr.adrienbrault.idea.symfony2plugin.tests.templating.path;
 
-import com.intellij.openapi.util.Condition;
 import com.intellij.util.containers.ContainerUtil;
 import fr.adrienbrault.idea.symfony2plugin.templating.path.TwigPath;
 import fr.adrienbrault.idea.symfony2plugin.templating.util.TwigUtil;
@@ -8,6 +7,7 @@ import fr.adrienbrault.idea.symfony2plugin.tests.SymfonyLightCodeInsightFixtureT
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
+import java.util.function.Predicate;
 
 public class JsonFileIndexTwigNamespacesTest extends SymfonyLightCodeInsightFixtureTestCase {
     @Override
@@ -49,8 +49,7 @@ public class JsonFileIndexTwigNamespacesTest extends SymfonyLightCodeInsightFixt
         assertEquals(TwigUtil.NamespaceType.BUNDLE, fooBundle.getNamespaceType());
     }
 
-    private static class MyTwigPathNamespaceCondition implements Condition<TwigPath> {
-
+    private static class MyTwigPathNamespaceCondition implements Predicate<TwigPath> {
         @NotNull
         private final String namespace;
 
@@ -59,7 +58,7 @@ public class JsonFileIndexTwigNamespacesTest extends SymfonyLightCodeInsightFixt
         }
 
         @Override
-        public boolean value(TwigPath twigPath) {
+        public boolean test(TwigPath twigPath) {
             return this.namespace.equals(twigPath.getNamespace());
         }
     }

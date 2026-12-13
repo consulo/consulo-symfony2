@@ -1,7 +1,6 @@
 package fr.adrienbrault.idea.symfony2plugin.tests.routing;
 
 import com.intellij.ide.highlighter.XmlFileType;
-import com.intellij.openapi.util.Condition;
 import com.intellij.psi.PsiElement;
 import com.intellij.psi.PsiFileFactory;
 import com.intellij.psi.PsiManager;
@@ -25,6 +24,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.yaml.psi.YAMLDocument;
 
 import java.util.*;
+import java.util.function.Predicate;
 
 /**
  * @author Daniel Espendiller <daniel@espendiller.net>
@@ -837,8 +837,7 @@ public class RouteHelperTest extends SymfonyLightCodeInsightFixtureTestCase {
         return (XmlFile) PsiFileFactory.getInstance(getProject()).createFileFromText("DUMMY__." + XmlFileType.INSTANCE.getDefaultExtension(), XmlFileType.INSTANCE, content);
     }
 
-    private static class MyEqualStubIndexedRouteCondition implements Condition<StubIndexedRoute> {
-
+    private static class MyEqualStubIndexedRouteCondition implements Predicate<StubIndexedRoute> {
         @NotNull
         private final String routeName;
 
@@ -847,7 +846,7 @@ public class RouteHelperTest extends SymfonyLightCodeInsightFixtureTestCase {
         }
 
         @Override
-        public boolean value(StubIndexedRoute stubIndexedRoute) {
+        public boolean test(StubIndexedRoute stubIndexedRoute) {
             return stubIndexedRoute.getName().equals(this.routeName);
         }
     }

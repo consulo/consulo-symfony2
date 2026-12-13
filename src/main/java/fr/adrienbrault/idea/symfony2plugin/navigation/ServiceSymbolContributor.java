@@ -1,7 +1,6 @@
 package fr.adrienbrault.idea.symfony2plugin.navigation;
 
 import consulo.annotation.component.ExtensionImpl;
-import consulo.application.util.function.Processor;
 import consulo.content.scope.SearchScope;
 import consulo.ide.navigation.GotoSymbolContributor;
 import consulo.language.psi.PsiElement;
@@ -16,13 +15,15 @@ import fr.adrienbrault.idea.symfony2plugin.stubs.ContainerCollectionResolver;
 import fr.adrienbrault.idea.symfony2plugin.stubs.ServiceIndexUtil;
 import org.jspecify.annotations.Nullable;
 
+import java.util.function.Predicate;
+
 /**
  * @author Daniel Espendiller <daniel@espendiller.net>
  */
 @ExtensionImpl
 public class ServiceSymbolContributor implements GotoSymbolContributor {
     @Override
-    public void processNames(Processor<String> processor, SearchScope scope, @Nullable IdFilter filter) {
+    public void processNames(Predicate<String> processor, SearchScope scope, @Nullable IdFilter filter) {
         Project project = scope instanceof ProjectAwareSearchScope projectAwareScope ? projectAwareScope.getProject() : null;
         if (project == null) {
             return;
@@ -31,11 +32,11 @@ public class ServiceSymbolContributor implements GotoSymbolContributor {
             return;
         }
 
-        ContainerCollectionResolver.getServiceNames(project).forEach(processor::process);
+        ContainerCollectionResolver.getServiceNames(project).forEach(processor::test);
     }
 
     @Override
-    public void processElementsWithName(String name, Processor<NavigationItem> processor, FindSymbolParameters parameters) {
+    public void processElementsWithName(String name, Predicate<NavigationItem> processor, FindSymbolParameters parameters) {
         Project project = parameters.getProject();
         if (!Symfony2ProjectComponent.isEnabled(project)) {
             return;
@@ -46,7 +47,7 @@ public class ServiceSymbolContributor implements GotoSymbolContributor {
                 continue;
             }
 
-            processor.process(NavigationItemExStateless.create(psiElement, name, Symfony2Icons.SERVICE, "Service", true));
+            processor.test(NavigationItemExStateless.create(psiElement, name, Symfony2Icons.SERVICE, "Service", true));
         }
     }
 }

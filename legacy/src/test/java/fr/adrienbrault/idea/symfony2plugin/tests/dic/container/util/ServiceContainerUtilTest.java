@@ -1,7 +1,6 @@
 package fr.adrienbrault.idea.symfony2plugin.tests.dic.container.util;
 
 import com.google.gson.Gson;
-import com.intellij.openapi.util.Condition;
 import com.intellij.psi.PsiElement;
 import com.intellij.psi.PsiFile;
 import com.intellij.psi.PsiManager;
@@ -20,6 +19,7 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
+import java.util.function.Predicate;
 
 /**
  * @author Daniel Espendiller <daniel@espendiller.net>
@@ -723,8 +723,7 @@ public class ServiceContainerUtilTest extends SymfonyLightCodeInsightFixtureTest
         assertTrue("Service 'test.bundle_chained' should have class", visitedClasses.contains("test.bundle_chained:App\\Service\\TestClassB"));
     }
 
-    private static class MyStringServiceInterfaceCondition implements Condition<ServiceInterface> {
-
+    private static class MyStringServiceInterfaceCondition implements Predicate<ServiceInterface> {
         @NotNull
         private final String id;
 
@@ -733,7 +732,7 @@ public class ServiceContainerUtilTest extends SymfonyLightCodeInsightFixtureTest
         }
 
         @Override
-        public boolean value(ServiceInterface serviceInterface) {
+        public boolean test(ServiceInterface serviceInterface) {
             return serviceInterface.getId().equals(this.id);
         }
 

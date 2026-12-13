@@ -1,7 +1,6 @@
 package fr.adrienbrault.idea.symfony2plugin.tests.doctrine.metadata.util;
 
 import com.intellij.ide.highlighter.XmlFileType;
-import com.intellij.openapi.util.Condition;
 import com.intellij.openapi.util.Pair;
 import com.intellij.openapi.vfs.VirtualFile;
 import com.intellij.psi.PsiElement;
@@ -195,7 +194,7 @@ public class DoctrineMetadataUtilTest extends SymfonyLightCodeInsightFixtureTest
      * @see fr.adrienbrault.idea.symfony2plugin.doctrine.metadata.util.DoctrineMetadataUtil#findMetadataForRepositoryClass
      */
     public void testFindMetadataForRepositoryClass() {
-        Condition<VirtualFile> condition = virtualFile -> virtualFile.getName().equals("doctrine.odm.xml");
+        Predicate<VirtualFile> condition = virtualFile -> virtualFile.getName().equals("doctrine.odm.xml");
 
         assertNotNull(ContainerUtil.find(DoctrineMetadataUtil.findMetadataForRepositoryClass(getProject(), "Foo\\Bar\\Repository\\FooBarRepository"), condition));
         assertNotNull(ContainerUtil.find(DoctrineMetadataUtil.findMetadataForRepositoryClass(getProject(), "Entity\\BarRepository"), condition));

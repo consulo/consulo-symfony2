@@ -1,6 +1,7 @@
 package fr.adrienbrault.idea.symfony2plugin.doctrine.metadata.util;
 
 import com.jetbrains.php.lang.psi.elements.PhpClass;
+import consulo.annotation.access.RequiredReadAction;
 import consulo.application.util.CachedValue;
 import consulo.application.util.CachedValueProvider;
 import consulo.application.util.CachedValuesManager;
@@ -13,16 +14,15 @@ import consulo.language.psi.stub.FileBasedIndex;
 import consulo.language.psi.util.PsiTreeUtil;
 import consulo.project.Project;
 import consulo.util.dataholder.Key;
-import consulo.util.lang.Pair;
+import consulo.util.lang.Couple;
 import consulo.util.lang.StringUtil;
 import consulo.virtualFileSystem.VirtualFile;
 import consulo.xml.language.XMLLanguage;
 import consulo.xml.language.psi.XmlTag;
 import fr.adrienbrault.idea.symfony2plugin.doctrine.EntityHelper;
-import fr.adrienbrault.idea.symfony2plugin.doctrine.metadata.DoctrineMetadataPattern;
-import fr.adrienbrault.idea.symfony2plugin.util.dict.DoctrineModel;
-import fr.adrienbrault.idea.symfony2plugin.doctrine.dict.DoctrineModelSerializable;
 import fr.adrienbrault.idea.symfony2plugin.doctrine.dict.DoctrineModelInterface;
+import fr.adrienbrault.idea.symfony2plugin.doctrine.dict.DoctrineModelSerializable;
+import fr.adrienbrault.idea.symfony2plugin.doctrine.metadata.DoctrineMetadataPattern;
 import fr.adrienbrault.idea.symfony2plugin.doctrine.metadata.dict.DoctrineManagerEnum;
 import fr.adrienbrault.idea.symfony2plugin.doctrine.metadata.dict.DoctrineMetadataModel;
 import fr.adrienbrault.idea.symfony2plugin.doctrine.metadata.driver.*;
@@ -31,23 +31,23 @@ import fr.adrienbrault.idea.symfony2plugin.stubs.cache.FileIndexCaches;
 import fr.adrienbrault.idea.symfony2plugin.stubs.indexes.DoctrineMetadataFileStubIndex;
 import fr.adrienbrault.idea.symfony2plugin.util.PhpElementsUtil;
 import fr.adrienbrault.idea.symfony2plugin.util.PhpIndexUtil;
+import fr.adrienbrault.idea.symfony2plugin.util.dict.DoctrineModel;
 import org.apache.commons.lang3.StringUtils;
-import org.jspecify.annotations.Nullable;
-
-import static fr.adrienbrault.idea.symfony2plugin.util.StringUtils.underscore;
 import org.jetbrains.yaml.psi.*;
+import org.jspecify.annotations.Nullable;
 
 import java.util.*;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import static fr.adrienbrault.idea.symfony2plugin.util.StringUtils.underscore;
+
 /**
  * @author Daniel Espendiller <daniel@espendiller.net>
  */
 public class DoctrineMetadataUtil {
-
     private static final Key<CachedValue<Set<String>>> CLASS_KEYS = new Key<>("CLASS_KEYS");
-    private static final Key<CachedValue<Collection<Pair<String, String>>>> DOCTRINE_TABLES_CACHE = new Key<>("DOCTRINE_TABLES_CACHE");
+    private static final Key<CachedValue<Collection<Couple<String>>>> DOCTRINE_TABLES_CACHE = new Key<>("DOCTRINE_TABLES_CACHE");
 
     private static final DoctrineMappingDriverInterface[] MAPPING_DRIVERS = new DoctrineMappingDriverInterface[] {
         new DoctrinePhpMappingDriver(), // cross-file content, no simple cache
@@ -206,17 +206,17 @@ public class DoctrineMetadataUtil {
     /**
      * Returns cached pairs of (tableName, classFqn) from the Doctrine metadata index.
      */
-    public static Collection<Pair<String, String>> getTables(Project project) {
+    public static Collection<Couple<String>> getTables(Project project) {
         return CachedValuesManager.getManager(project).getCachedValue(
             project,
             DOCTRINE_TABLES_CACHE,
             () -> {
-                Collection<Pair<String, String>> pairs = new ArrayList<>();
+                Collection<Couple<String>> pairs = new ArrayList<>();
                 FileBasedIndex.getInstance().processAllKeys(DoctrineMetadataFileStubIndex.KEY, key -> {
                     for (DoctrineModelSerializable model : FileBasedIndex.getInstance().getValues(DoctrineMetadataFileStubIndex.KEY, key, GlobalSearchScope.allScope(project))) {
                         String tableName = model.getTableName();
                         if (tableName != null) {
-                            pairs.add(new Pair<>(tableName, model.getClassName()));
+                            pairs.add(Couple.of(tableName, model.getClassName()));
                         }
                     }
                     return true;
@@ -236,7 +236,7 @@ public class DoctrineMetadataUtil {
         Collection<PhpClass> navigatables = new HashSet<>();
 
         // First: use the index for explicit table name mappings (fast, cached)
-        for (Pair<String, String> pair : getTables(project)) {
+        for (Couple<String> pair : getTables(project)) {
             if (!pair.getFirst().trim().toLowerCase().equals(normalizedTableName)) {
                 continue;
             }
@@ -277,8 +277,8 @@ public class DoctrineMetadataUtil {
     }
 
     @Nullable
+    @RequiredReadAction
     public static DoctrineMetadataModel getMetadataByTable(Project project, String tableName) {
-
         for (String key : FileIndexCaches.getIndexKeysCache(project, CLASS_KEYS, DoctrineMetadataFileStubIndex.KEY)) {
             for (VirtualFile virtualFile : FileBasedIndex.getInstance().getContainingFiles(DoctrineMetadataFileStubIndex.KEY, key, GlobalSearchScope.allScope(project))) {
                 PsiFile psiFile = PsiManager.getInstance(project).findFile(virtualFile);
@@ -309,6 +309,7 @@ public class DoctrineMetadataUtil {
      * @param className fully qualified class name (preferred), with or without leading backslash
      */
     @Nullable
+    @RequiredReadAction
     public static DoctrineMetadataModel getModelFields(Project project, String className) {
         for (VirtualFile file : findMetadataFiles(project, className)) {
             PsiFile psiFile = PsiManager.getInstance(project).findFile(file);
@@ -329,7 +330,6 @@ public class DoctrineMetadataUtil {
     }
 
     public static Collection<PhpClass> getModels(Project project) {
-
         Collection<PhpClass> phpClasses = new ArrayList<>();
         for (String key : FileIndexCaches.getIndexKeysCache(project, CLASS_KEYS, DoctrineMetadataFileStubIndex.KEY)) {
             PhpClass classInterface = PhpElementsUtil.getClassInterface(project, key);
@@ -342,6 +342,7 @@ public class DoctrineMetadataUtil {
     }
 
     @Nullable
+    @RequiredReadAction
     public static DoctrineManagerEnum findManagerByScope(PsiElement psiElement) {
         String name = psiElement.getContainingFile().getName();
         Matcher matcher = Pattern.compile(".(mongodb|couchdb|orm|document|odm).(xml|yaml|yml)$", Pattern.CASE_INSENSITIVE).matcher(name);
@@ -358,8 +359,8 @@ public class DoctrineMetadataUtil {
     }
 
     @Nullable
+    @RequiredReadAction
     public static String findModelNameInScope(PsiElement psiElement) {
-
         if(psiElement.getLanguage().equals(XMLLanguage.INSTANCE)) {
             XmlTag xmlTag = PsiTreeUtil.getParentOfType(psiElement, XmlTag.class, false);
             while (xmlTag != null) {
@@ -399,6 +400,7 @@ public class DoctrineMetadataUtil {
         return null;
     }
 
+    @RequiredReadAction
     public static Collection<PhpClass> getClassInsideScope(PsiElement psiElement, String originValue) {
         Collection<PhpClass> classesInterface = new ArrayList<>();
         String modelNameInScope = DoctrineMetadataUtil.findModelNameInScope(psiElement);

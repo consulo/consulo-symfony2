@@ -2,7 +2,6 @@ package fr.adrienbrault.idea.symfony2plugin.doctrine;
 
 import com.jetbrains.php.lang.psi.elements.PhpClass;
 import consulo.annotation.component.ExtensionImpl;
-import consulo.application.util.function.Processor;
 import consulo.content.scope.SearchScope;
 import consulo.ide.navigation.GotoSymbolContributor;
 import consulo.language.psi.scope.GlobalSearchScope;
@@ -18,13 +17,15 @@ import fr.adrienbrault.idea.symfony2plugin.navigation.NavigationItemExStateless;
 import fr.adrienbrault.idea.symfony2plugin.util.PhpElementsUtil;
 import org.jspecify.annotations.Nullable;
 
+import java.util.function.Predicate;
+
 /**
  * @author Daniel Espendiller <daniel@espendiller.net>
  */
 @ExtensionImpl
 public class EntityTableSymbolContributor implements GotoSymbolContributor {
     @Override
-    public void processNames(Processor<String> processor, SearchScope scope, @Nullable IdFilter filter) {
+    public void processNames(Predicate<String> processor, SearchScope scope, @Nullable IdFilter filter) {
         Project project = ((GlobalSearchScope) scope).getProject();
         if (project == null) {
             return;
@@ -35,12 +36,12 @@ public class EntityTableSymbolContributor implements GotoSymbolContributor {
         }
 
         for (Pair<String, String> table : DoctrineMetadataUtil.getTables(project)) {
-            processor.process(table.first);
+            processor.test(table.first);
         }
     }
 
     @Override
-    public void processElementsWithName(String name, Processor<NavigationItem> processor, FindSymbolParameters parameters) {
+    public void processElementsWithName(String name, Predicate<NavigationItem> processor, FindSymbolParameters parameters) {
         Project project = parameters.getProject();
         if (!Symfony2ProjectComponent.isEnabled(project)) {
             return;
@@ -53,7 +54,7 @@ public class EntityTableSymbolContributor implements GotoSymbolContributor {
 
             PhpClass phpClass = PhpElementsUtil.getClassInterface(project, table.second);
             if (phpClass != null) {
-                processor.process(
+                processor.test(
                     NavigationItemExStateless.create(phpClass, table.first, Symfony2Icons.DOCTRINE, "Entity Table", false)
                 );
             }
