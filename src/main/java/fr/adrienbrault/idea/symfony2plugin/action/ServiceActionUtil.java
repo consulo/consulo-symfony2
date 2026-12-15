@@ -1,6 +1,7 @@
 package fr.adrienbrault.idea.symfony2plugin.action;
 
 
+import consulo.navigation.NavigationRunner;
 import com.jetbrains.php.lang.PhpFileType;
 import com.jetbrains.php.lang.psi.elements.Method;
 import com.jetbrains.php.lang.psi.elements.Parameter;
@@ -128,7 +129,7 @@ public class ServiceActionUtil {
             }
 
             PsiElement newFile = directory.add(fileFromText);
-            OpenFileDescriptorFactory.getInstance(project).newBuilder(newFile.getContainingFile().getVirtualFile()).offset(0).build().navigate(true);
+            NavigationRunner.navigate(project, OpenFileDescriptorFactory.getInstance(project).newBuilder(newFile.getContainingFile().getVirtualFile()).offset(0).build(), true);
         });
     }
 

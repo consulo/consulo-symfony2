@@ -1,5 +1,6 @@
 package fr.adrienbrault.idea.symfony2plugin.util;
 
+import consulo.navigation.NavigationRunner;
 import consulo.util.dataholder.Key;
 import consulo.application.ApplicationManager;
 import consulo.application.WriteAction;
@@ -136,7 +137,7 @@ public class IdeHelper {
         public void run() {
             VirtualFile virtualFile = createFile(project, fileType, rootVirtualFile, fileName, this.content);
             if(virtualFile != null) {
-                OpenFileDescriptorFactory.getInstance(project).newBuilder(virtualFile).offset(0).build().navigate(true);
+                NavigationRunner.navigate(project, OpenFileDescriptorFactory.getInstance(project).newBuilder(virtualFile).offset(0).build(), true);
             }
         }
     }
@@ -360,7 +361,7 @@ public class IdeHelper {
     public static void navigateToPsiElement(PsiElement psiElement) {
         final Navigatable descriptor = PsiNavigationSupport.getInstance().getDescriptor(psiElement);
         if (descriptor != null) {
-            descriptor.navigate(true);
+            NavigationRunner.navigate(psiElement.getProject(), descriptor, true);
         }
     }
 

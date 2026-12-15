@@ -1,5 +1,6 @@
 package fr.adrienbrault.idea.symfony2plugin.action;
 
+import consulo.navigation.NavigationRunner;
 import com.jetbrains.php.refactoring.PhpNameUtil;
 import com.jetbrains.php.roots.PhpNamespaceCompositeProvider;
 import consulo.application.Application;
@@ -140,7 +141,7 @@ abstract public class AbstractNewPhpClassAction extends AbstractProjectDumbAware
                 vars
             );
 
-            OpenFileDescriptorFactory.getInstance(project).newBuilder(element.getContainingFile().getVirtualFile()).offset(0).build().navigate(true);
+            NavigationRunner.navigate(project, OpenFileDescriptorFactory.getInstance(project).newBuilder(element.getContainingFile().getVirtualFile()).offset(0).build(), true);
         });
     }
 }

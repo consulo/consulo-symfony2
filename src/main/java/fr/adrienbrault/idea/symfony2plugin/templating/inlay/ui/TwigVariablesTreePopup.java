@@ -1,5 +1,6 @@
 package fr.adrienbrault.idea.symfony2plugin.templating.inlay.ui;
 
+import consulo.navigation.NavigationRunner;
 import com.jetbrains.php.PhpIndex;
 import com.jetbrains.php.lang.psi.elements.Field;
 import com.jetbrains.php.lang.psi.elements.Method;
@@ -153,7 +154,7 @@ public class TwigVariablesTreePopup {
                 return false;
             }
 
-            target.navigate(true);
+            NavigationRunner.navigate(file.getProject(), target, true);
             if (popupRef[0] != null) {
                 popupRef[0].cancel();
             }

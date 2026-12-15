@@ -1,5 +1,6 @@
 package fr.adrienbrault.idea.symfony2plugin.integrations.database;
 
+import consulo.navigation.NavigationRunner;
 import com.jetbrains.php.lang.psi.elements.PhpClass;
 import consulo.annotation.component.ActionImpl;
 import consulo.annotation.component.ActionParentRef;
@@ -61,7 +62,8 @@ public class NavigateToDoctrineEntityFromDbTableAction extends DumbAwareAction i
     @RequiredUIAccess
     private static void navigate(Collection<PhpClass> classes) {
         if (!classes.isEmpty()) {
-            classes.iterator().next().navigate(true);
+            PhpClass phpClass = classes.iterator().next();
+            NavigationRunner.navigate(phpClass.getProject(), phpClass, true);
         }
     }
 

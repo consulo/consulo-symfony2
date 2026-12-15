@@ -1,5 +1,6 @@
 package fr.adrienbrault.idea.symfony2plugin.codeInspection.quickfix;
 
+import consulo.ui.UIAccess;
 import com.jetbrains.php.lang.PhpCodeUtil;
 import com.jetbrains.php.lang.psi.elements.Method;
 import com.jetbrains.php.lang.psi.elements.PhpClass;
@@ -54,36 +55,40 @@ public class CreateMethodQuickFix implements LocalQuickFix {
             return;
         }
 
-        final Editor editor = FileEditorManager.getInstance(project).openTextEditor(OpenFileDescriptorFactory.getInstance(project).newBuilder(phpClass.getContainingFile().getVirtualFile()).build(), true);
-        if(editor == null) {
-            return;
-        }
+        UIAccess uiAccess = UIAccess.current();
+        // the editor is not available at once, the method is inserted in own command when the file is opened
+        FileEditorManager.getInstance(project).openTextEditorAsync(OpenFileDescriptorFactory.getInstance(project).newBuilder(phpClass.getContainingFile().getVirtualFile()).build(), true).whenCompleteAsync((editor, error) -> {
+            if(error != null || editor == null || editor.isDisposed() || project.isDisposed() || !phpClass.isValid()) {
+                return;
+            }
 
-        PsiDocumentManager.getInstance(project).doPostponedOperationsAndUnblockDocument(editor.getDocument());
-        PsiDocumentManager.getInstance(project).commitDocument(editor.getDocument());
 
-        final int insertPos = CodeUtil.getMethodInsertPosition(phpClass, functionName);
-        if(insertPos == -1) {
-            return;
-        }
-
-        WriteCommandAction.runWriteCommandAction(project, "Create Method", null, () -> {
-            StringBuffer textBuf = new StringBuffer();
-            textBuf.append("\n");
-            textBuf.append(methodCreated.getText());
-
-            editor.getDocument().insertString(insertPos, textBuf);
-            final int endPos = insertPos + textBuf.length();
-
-            CodeStyleManager.getInstance(project).reformatText(phpClass.getContainingFile(), insertPos, endPos);
+            PsiDocumentManager.getInstance(project).doPostponedOperationsAndUnblockDocument(editor.getDocument());
             PsiDocumentManager.getInstance(project).commitDocument(editor.getDocument());
 
-            Method insertedMethod = phpClass.findMethodByName(functionName);
-            if(insertedMethod != null) {
-                editor.getCaretModel().moveToOffset(insertedMethod.getTextRange().getStartOffset());
-                editor.getScrollingModel().scrollToCaret(ScrollType.RELATIVE);
+            final int insertPos = CodeUtil.getMethodInsertPosition(phpClass, functionName);
+            if(insertPos == -1) {
+                return;
             }
-        });
+
+            WriteCommandAction.runWriteCommandAction(project, "Create Method", null, () -> {
+                StringBuffer textBuf = new StringBuffer();
+                textBuf.append("\n");
+                textBuf.append(methodCreated.getText());
+
+                editor.getDocument().insertString(insertPos, textBuf);
+                final int endPos = insertPos + textBuf.length();
+
+                CodeStyleManager.getInstance(project).reformatText(phpClass.getContainingFile(), insertPos, endPos);
+                PsiDocumentManager.getInstance(project).commitDocument(editor.getDocument());
+
+                Method insertedMethod = phpClass.findMethodByName(functionName);
+                if(insertedMethod != null) {
+                    editor.getCaretModel().moveToOffset(insertedMethod.getTextRange().getStartOffset());
+                    editor.getScrollingModel().scrollToCaret(ScrollType.RELATIVE);
+                }
+            });
+        }, uiAccess);
     }
 
     public interface InsertStringInterface {

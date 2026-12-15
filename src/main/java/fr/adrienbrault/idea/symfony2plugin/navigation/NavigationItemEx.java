@@ -1,5 +1,10 @@
 package fr.adrienbrault.idea.symfony2plugin.navigation;
 
+import consulo.annotation.access.RequiredReadAction;
+import consulo.util.concurrent.coroutine.Coroutine;
+import consulo.navigation.NavigationResult;
+import consulo.navigation.NavigationRequest;
+import consulo.navigation.NavigateOptions;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
 import consulo.language.psi.PsiNavigationSupport;
@@ -49,21 +54,14 @@ public class NavigationItemEx implements NavigationItem, ItemPresentation {
     }
 
     @Override
-    public void navigate(boolean requestFocus) {
-        final Navigatable descriptor = PsiNavigationSupport.getInstance().getDescriptor(this.psiElement);
-        if (descriptor != null) {
-            descriptor.navigate(requestFocus);
-        }
+    public Coroutine<NavigationRequest, NavigationResult> navigateAsync() {
+        return PsiNavigationSupport.getInstance().navigateAsync(this.psiElement);
     }
 
     @Override
-    public boolean canNavigate() {
-        return PsiNavigationSupport.getInstance().canNavigate(this.psiElement);
-    }
-
-    @Override
-    public boolean canNavigateToSource() {
-        return canNavigate();
+    @RequiredReadAction
+    public NavigateOptions calcNavigateOptions() {
+        return NavigateOptions.of(PsiNavigationSupport.getInstance().canNavigate(this.psiElement));
     }
 
     @Override
