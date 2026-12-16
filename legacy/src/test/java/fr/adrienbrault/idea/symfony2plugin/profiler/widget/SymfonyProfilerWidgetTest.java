@@ -3,8 +3,6 @@ package fr.adrienbrault.idea.symfony2plugin.profiler.widget;
 import com.intellij.openapi.actionSystem.AnAction;
 import com.intellij.openapi.actionSystem.DefaultActionGroup;
 import com.intellij.openapi.actionSystem.Separator;
-import com.intellij.openapi.application.ApplicationManager;
-import com.intellij.openapi.util.Computable;
 import com.intellij.ui.LayeredIcon;
 import fr.adrienbrault.idea.symfony2plugin.Settings;
 import fr.adrienbrault.idea.symfony2plugin.profiler.ProfilerIndexInterface;
@@ -22,7 +20,7 @@ import fr.adrienbrault.idea.symfony2plugin.tests.SymfonyLightCodeInsightFixtureT
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import javax.swing.Icon;
+import javax.swing.*;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
@@ -106,7 +104,7 @@ public class SymfonyProfilerWidgetTest extends SymfonyLightCodeInsightFixtureTes
 
         assertIndexContains(TwigIncludeStubIndex.KEY, "partial.html.twig");
 
-        Icon icon = ApplicationManager.getApplication().runReadAction((Computable<Icon>) () ->
+        Icon icon = ReadAction.compute(() ->
             SymfonyProfilerWidgetActions.TemplateAction.getTemplateFileIcon(getProject(), "partial.html.twig")
         );
 
