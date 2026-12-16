@@ -1,42 +1,31 @@
 package fr.adrienbrault.idea.symfony2plugin.templating.inlay.ui;
 
-import consulo.navigation.NavigationRunner;
 import com.jetbrains.php.PhpIndex;
 import com.jetbrains.php.lang.psi.elements.Field;
 import com.jetbrains.php.lang.psi.elements.Method;
 import com.jetbrains.php.lang.psi.elements.PhpClass;
 import com.jetbrains.php.lang.psi.resolve.types.PhpType;
 import com.jetbrains.twig.TwigFile;
-import consulo.application.ApplicationManager;
-import consulo.application.util.function.Computable;
+import consulo.application.ReadAction;
 import consulo.codeEditor.Editor;
 import consulo.language.editor.DaemonCodeAnalyzer;
 import consulo.language.editor.inlay.DeclarativeInlayHintsSettings;
 import consulo.localize.LocalizeValue;
 import consulo.navigation.Navigatable;
+import consulo.navigation.NavigationRunner;
 import consulo.platform.base.icon.PlatformIconGroup;
 import consulo.project.Project;
 import consulo.project.ui.notification.Notification;
 import consulo.project.ui.notification.NotificationService;
-import consulo.ui.RelativePoint2D;
-import consulo.ui.TextBox;
-import consulo.ui.Tree;
-import consulo.ui.TreeModel;
-import consulo.ui.TreeNode;
+import consulo.ui.*;
 import consulo.ui.annotation.RequiredUIAccess;
-import consulo.ui.ex.action.ActionGroup;
-import consulo.ui.ex.action.ActionManager;
-import consulo.ui.ex.action.ActionToolbar;
-import consulo.ui.ex.action.AnActionEvent;
-import consulo.ui.ex.action.DefaultActionGroup;
-import consulo.ui.ex.action.DumbAwareAction;
-import consulo.ui.ex.action.LegacyDumbAwareAction;
+import consulo.ui.ex.action.*;
 import consulo.ui.ex.popup.JBPopup;
 import consulo.ui.ex.popup.JBPopupFactory;
 import consulo.ui.layout.DockLayout;
 import consulo.ui.layout.ScrollableLayout;
-import fr.adrienbrault.idea.symfony2plugin.templating.inlay.TwigVariablesInlayHintsProvider;
 import fr.adrienbrault.idea.symfony2plugin.templating.inlay.TwigVariableInsertHandler;
+import fr.adrienbrault.idea.symfony2plugin.templating.inlay.TwigVariablesInlayHintsProvider;
 import fr.adrienbrault.idea.symfony2plugin.templating.util.TwigTypeResolveUtil;
 import fr.adrienbrault.idea.symfony2plugin.templating.variable.dict.PsiVariable;
 import fr.adrienbrault.idea.symfony2plugin.util.PhpElementsUtil;
@@ -44,16 +33,7 @@ import fr.adrienbrault.idea.symfony2plugin.util.SymfonyNotificationGroupContribu
 import org.apache.commons.lang3.StringUtils;
 import org.jspecify.annotations.Nullable;
 
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.LinkedHashMap;
-import java.util.LinkedHashSet;
-import java.util.List;
-import java.util.Locale;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 import java.util.function.Function;
 
 /**
@@ -149,7 +129,7 @@ public class TwigVariablesTreePopup {
                 return false;
             }
 
-            Navigatable target = ApplicationManager.getApplication().runReadAction((Computable<Navigatable>) () -> findNavigationTarget(file.getProject(), data, variableTypes));
+            Navigatable target = ReadAction.compute(() -> findNavigationTarget(file.getProject(), data, variableTypes));
             if (target == null) {
                 return false;
             }
@@ -270,7 +250,7 @@ public class TwigVariablesTreePopup {
             if (parentValue == null) {
                 for (Map.Entry<TwigVariableTreeNode, List<TwigVariableTreeNode>> entry : myRoot.entrySet()) {
                     TreeNode<TwigVariableTreeNode> node = nodeFactory.apply(entry.getKey());
-                    node.setRenderer((value, presentation) -> TwigVariableTreeCellRenderer.render(value, presentation));
+                    node.setRenderer(TwigVariableTreeCellRenderer::render);
                     node.setLeaf(entry.getValue().isEmpty());
                 }
                 return;
@@ -278,7 +258,7 @@ public class TwigVariablesTreePopup {
 
             for (TwigVariableTreeNode property : myRoot.getOrDefault(parentValue, List.of())) {
                 TreeNode<TwigVariableTreeNode> node = nodeFactory.apply(property);
-                node.setRenderer((value, presentation) -> TwigVariableTreeCellRenderer.render(value, presentation));
+                node.setRenderer(TwigVariableTreeCellRenderer::render);
                 node.setLeaf(true);
             }
         }
@@ -366,7 +346,7 @@ public class TwigVariablesTreePopup {
 
                 String propName = TwigTypeResolveUtil.getPropertyShortcutMethodName(method);
                 if (node.name().equals(propName)) {
-                    return (Navigatable) method;
+                    return method;
                 }
             }
 
@@ -376,7 +356,7 @@ public class TwigVariablesTreePopup {
                 }
 
                 if (node.name().equals(field.getName())) {
-                    return (Navigatable) field;
+                    return field;
                 }
             }
         }
