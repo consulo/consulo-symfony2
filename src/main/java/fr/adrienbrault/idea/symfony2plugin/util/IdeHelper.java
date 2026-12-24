@@ -9,6 +9,7 @@ import consulo.content.base.ExcludedContentFolderTypeProvider;
 import consulo.language.codeStyle.CodeStyleManager;
 import consulo.language.content.LanguageContentFolderScopes;
 import consulo.language.editor.hint.HintManager;
+import consulo.language.editor.intention.preview.IntentionPreviewUtils;
 import consulo.language.psi.PsiDirectory;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
@@ -366,7 +367,7 @@ public class IdeHelper {
     }
 
     public static void showErrorHintIfAvailable(Editor editor, String text) {
-        if (ApplicationManager.getApplication().isHeadlessEnvironment()) {
+        if (ApplicationManager.getApplication().isHeadlessEnvironment() || IntentionPreviewUtils.isIntentionPreviewActive()) {
             return;
         }
 

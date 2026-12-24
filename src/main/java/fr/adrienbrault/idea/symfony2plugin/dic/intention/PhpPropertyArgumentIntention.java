@@ -12,8 +12,10 @@ import consulo.codeEditor.Editor;
 import consulo.component.util.Iconable;
 import consulo.language.editor.WriteCommandAction;
 import consulo.language.editor.inspection.IntentionAndQuickFixAction;
+import consulo.language.editor.inspection.ProblemDescriptor;
 import consulo.language.editor.intention.HighPriorityAction;
 import consulo.language.editor.intention.IntentionMetaData;
+import consulo.language.editor.intention.preview.IntentionPreviewInfo;
 import consulo.language.icon.IconDescriptorUpdaters;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
@@ -145,6 +147,16 @@ public class PhpPropertyArgumentIntention extends IntentionAndQuickFixAction imp
         );
 
         editor.showPopupInBestPositionFor(popup);
+    }
+
+    @Override
+    public IntentionPreviewInfo generatePreview(Project project, Editor editor, PsiFile psiFile) {
+        return IntentionPreviewInfo.EMPTY;
+    }
+
+    @Override
+    public IntentionPreviewInfo generatePreview(Project project, ProblemDescriptor previewDescriptor) {
+        return IntentionPreviewInfo.EMPTY;
     }
 
     @Override

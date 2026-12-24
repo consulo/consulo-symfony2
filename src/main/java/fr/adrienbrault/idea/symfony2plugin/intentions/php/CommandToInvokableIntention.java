@@ -21,6 +21,7 @@ import consulo.document.Document;
 import consulo.language.codeStyle.CodeStyleManager;
 import consulo.language.editor.intention.IntentionMetaData;
 import consulo.language.editor.intention.PsiElementBaseIntentionAction;
+import consulo.language.editor.intention.preview.IntentionPreviewInfo;
 import consulo.language.editor.refactoring.ImportOptimizer;
 import consulo.language.psi.PsiDocumentManager;
 import consulo.language.psi.PsiElement;
@@ -92,6 +93,11 @@ public class CommandToInvokableIntention extends PsiElementBaseIntentionAction i
 
         // Optimize imports to remove unused import statements
         optimizeImports(phpClass.getContainingFile());
+    }
+
+    @Override
+    public IntentionPreviewInfo generatePreview(Project project, Editor editor, PsiFile psiFile) {
+        return IntentionPreviewInfo.EMPTY;
     }
 
     private boolean removeCommandExtends(PhpClass phpClass) {

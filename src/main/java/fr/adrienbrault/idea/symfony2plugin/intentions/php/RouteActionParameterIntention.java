@@ -9,7 +9,9 @@ import consulo.component.util.Iconable;
 import consulo.language.editor.WriteCommandAction;
 import consulo.language.editor.intention.IntentionMetaData;
 import consulo.language.editor.intention.PsiElementBaseIntentionAction;
+import consulo.language.editor.intention.preview.IntentionPreviewInfo;
 import consulo.language.psi.PsiElement;
+import consulo.language.psi.PsiFile;
 import consulo.language.psi.util.PsiTreeUtil;
 import consulo.localize.LocalizeValue;
 import consulo.project.Project;
@@ -67,6 +69,11 @@ public class RouteActionParameterIntention extends PsiElementBaseIntentionAction
                     })
             )
             .createPopup());
+    }
+
+    @Override
+    public IntentionPreviewInfo generatePreview(Project project, Editor editor, PsiFile psiFile) {
+        return IntentionPreviewInfo.EMPTY;
     }
 
     @Override

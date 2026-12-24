@@ -8,6 +8,8 @@ import consulo.application.ApplicationManager;
 import consulo.codeEditor.Editor;
 import consulo.language.editor.WriteCommandAction;
 import consulo.language.editor.inspection.IntentionAndQuickFixAction;
+import consulo.language.editor.inspection.ProblemDescriptor;
+import consulo.language.editor.intention.preview.IntentionPreviewInfo;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
 import consulo.localize.LocalizeValue;
@@ -97,5 +99,15 @@ abstract public class AbstractGuessTypoQuickFix extends IntentionAndQuickFixActi
             .setTitle("Symfony: " + getSuggestionLabel() + " Suggestions")
             .setItemChosenCallback(suggestionSelected)
             .createPopup());
+    }
+
+    @Override
+    public IntentionPreviewInfo generatePreview(Project project, Editor editor, PsiFile psiFile) {
+        return IntentionPreviewInfo.EMPTY;
+    }
+
+    @Override
+    public IntentionPreviewInfo generatePreview(Project project, ProblemDescriptor previewDescriptor) {
+        return IntentionPreviewInfo.EMPTY;
     }
 }

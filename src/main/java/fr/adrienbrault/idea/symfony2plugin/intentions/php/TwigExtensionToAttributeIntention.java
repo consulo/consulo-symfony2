@@ -19,9 +19,9 @@ import consulo.codeEditor.Editor;
 import consulo.component.util.Iconable;
 import consulo.document.Document;
 import consulo.language.editor.WriteCommandAction;
-import consulo.language.editor.inspection.FileModifier;
 import consulo.language.editor.intention.IntentionMetaData;
 import consulo.language.editor.intention.PsiElementBaseIntentionAction;
+import consulo.language.editor.intention.preview.IntentionPreviewInfo;
 import consulo.language.editor.refactoring.ImportOptimizer;
 import consulo.language.psi.PsiDocumentManager;
 import consulo.language.psi.PsiElement;
@@ -57,11 +57,6 @@ public class TwigExtensionToAttributeIntention extends PsiElementBaseIntentionAc
     private static final String TWIG_TEST_FQN = "Twig\\Attribute\\AsTwigTest";
 
     @Override
-    public @Nullable FileModifier getFileModifierForPreview(PsiFile target) {
-        return null;
-    }
-
-    @Override
     public void invoke(Project project, Editor editor, PsiElement psiElement) {
         PhpClass phpClass = getTwigExtensionClass(project, psiElement);
         if (phpClass == null) {
@@ -81,6 +76,11 @@ public class TwigExtensionToAttributeIntention extends PsiElementBaseIntentionAc
             // After all transformations, check if we can remove the extends clause
             checkAndRemoveExtendsAbstractExtension(project, phpClass);
         });
+    }
+
+    @Override
+    public IntentionPreviewInfo generatePreview(Project project, Editor editor, PsiFile psiFile) {
+        return IntentionPreviewInfo.EMPTY;
     }
 
     @Override

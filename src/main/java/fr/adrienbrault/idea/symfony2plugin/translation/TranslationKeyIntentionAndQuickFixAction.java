@@ -3,6 +3,7 @@ package fr.adrienbrault.idea.symfony2plugin.translation;
 import consulo.application.Application;
 import consulo.codeEditor.Editor;
 import consulo.language.editor.inspection.IntentionAndQuickFixAction;
+import consulo.language.editor.intention.preview.IntentionPreviewInfo;
 import consulo.language.editor.ui.navigation.PsiTargetNavigationService;
 import consulo.language.psi.PsiFile;
 import consulo.localize.LocalizeValue;
@@ -105,6 +106,11 @@ public class TranslationKeyIntentionAndQuickFixAction extends IntentionAndQuickF
                 return true;
             })
             .navigate(editor, project);
+    }
+
+    @Override
+    public IntentionPreviewInfo generatePreview(Project project, Editor editor, PsiFile psiFile) {
+        return IntentionPreviewInfo.EMPTY;
     }
 
     public interface DomainCollector {

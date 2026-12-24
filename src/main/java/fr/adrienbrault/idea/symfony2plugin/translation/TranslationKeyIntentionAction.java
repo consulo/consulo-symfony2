@@ -2,6 +2,7 @@ package fr.adrienbrault.idea.symfony2plugin.translation;
 
 import consulo.codeEditor.Editor;
 import consulo.language.editor.intention.BaseIntentionAction;
+import consulo.language.editor.intention.preview.IntentionPreviewInfo;
 import consulo.language.psi.PsiFile;
 import consulo.language.psi.PsiManager;
 import consulo.language.util.IncorrectOperationException;
@@ -71,5 +72,10 @@ public class TranslationKeyIntentionAction extends BaseIntentionAction {
             .run(() -> {
                 TranslationInsertUtil.invokeTranslation(psiFile, keyName, keyName);
             });
+    }
+
+    @Override
+    public IntentionPreviewInfo generatePreview(Project project, Editor editor, PsiFile psiFile) {
+        return IntentionPreviewInfo.EMPTY;
     }
 }

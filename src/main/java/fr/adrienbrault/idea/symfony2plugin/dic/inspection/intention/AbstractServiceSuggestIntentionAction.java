@@ -1,6 +1,7 @@
 package fr.adrienbrault.idea.symfony2plugin.dic.inspection.intention;
 
 import consulo.language.editor.inspection.LocalQuickFixAndIntentionActionOnPsiElement;
+import consulo.language.editor.intention.preview.IntentionPreviewInfo;
 import consulo.codeEditor.Editor;
 import consulo.project.Project;
 import consulo.language.psi.PsiElement;
@@ -58,5 +59,10 @@ abstract public class AbstractServiceSuggestIntentionAction extends LocalQuickFi
             ContainerUtil.map(suggestions, ContainerService::getName),
             createInsertCallback(editor, psiElement)
         );
+    }
+
+    @Override
+    public IntentionPreviewInfo generatePreview(Project project, Editor editor, PsiFile psiFile) {
+        return IntentionPreviewInfo.EMPTY;
     }
 }

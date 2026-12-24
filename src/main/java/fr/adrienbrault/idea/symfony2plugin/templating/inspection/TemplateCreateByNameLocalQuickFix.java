@@ -5,7 +5,9 @@ import consulo.codeEditor.Editor;
 import consulo.fileEditor.FileEditorManager;
 import consulo.language.editor.WriteCommandAction;
 import consulo.language.editor.inspection.IntentionAndQuickFixAction;
+import consulo.language.editor.inspection.ProblemDescriptor;
 import consulo.language.editor.intention.HighPriorityAction;
+import consulo.language.editor.intention.preview.IntentionPreviewInfo;
 import consulo.language.psi.PsiFile;
 import consulo.localize.LocalizeValue;
 import consulo.project.Project;
@@ -43,6 +45,16 @@ public class TemplateCreateByNameLocalQuickFix extends IntentionAndQuickFixActio
     @Override
     public void applyFix(Project project, PsiFile psiFile, @Nullable Editor editor) {
         applyFix(project);
+    }
+
+    @Override
+    public IntentionPreviewInfo generatePreview(Project project, Editor editor, PsiFile psiFile) {
+        return IntentionPreviewInfo.EMPTY;
+    }
+
+    @Override
+    public IntentionPreviewInfo generatePreview(Project project, ProblemDescriptor previewDescriptor) {
+        return IntentionPreviewInfo.EMPTY;
     }
 
     private void applyFix(Project project) {

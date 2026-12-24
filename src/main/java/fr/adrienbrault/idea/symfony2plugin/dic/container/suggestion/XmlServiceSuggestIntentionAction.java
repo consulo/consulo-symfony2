@@ -3,6 +3,7 @@ package fr.adrienbrault.idea.symfony2plugin.dic.container.suggestion;
 import com.jetbrains.php.lang.psi.elements.PhpClass;
 import consulo.codeEditor.Editor;
 import consulo.language.editor.inspection.LocalQuickFixAndIntentionActionOnPsiElement;
+import consulo.language.editor.intention.preview.IntentionPreviewInfo;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
 import consulo.language.psi.util.PsiTreeUtil;
@@ -64,5 +65,10 @@ public class XmlServiceSuggestIntentionAction extends LocalQuickFixAndIntentionA
             ContainerUtil.map(suggestions, ContainerService::getName),
             new XmlServiceSuggestIntention.MyInsertCallback(xmlTag)
         );
+    }
+
+    @Override
+    public IntentionPreviewInfo generatePreview(Project project, Editor editor, PsiFile psiFile) {
+        return IntentionPreviewInfo.EMPTY;
     }
 }
