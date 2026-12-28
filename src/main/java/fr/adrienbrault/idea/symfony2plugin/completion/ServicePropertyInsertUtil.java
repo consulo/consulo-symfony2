@@ -7,7 +7,8 @@ import consulo.language.psi.PsiElement;
 import com.jetbrains.php.PhpIndex;
 import com.jetbrains.php.config.PhpLanguageFeature;
 import com.jetbrains.php.config.PhpLanguageLevel;
-import com.jetbrains.php.lang.formatter.PhpCodeStyleSettings;
+import com.jetbrains.php.lang.PhpLanguage;
+import com.jetbrains.php.lang.formatter.PhpCodeStyle;
 import com.jetbrains.php.lang.parser.PhpElementTypes;
 import com.jetbrains.php.lang.psi.PhpPsiElementFactory;
 import com.jetbrains.php.lang.psi.PhpPsiUtil;
@@ -16,6 +17,7 @@ import com.jetbrains.php.lang.psi.elements.impl.PhpPromotedFieldParameterImpl;
 import com.jetbrains.php.lang.psi.resolve.types.PhpType;
 import com.jetbrains.php.refactoring.PhpNameStyle;
 import com.jetbrains.php.refactoring.PhpNameUtil;
+import com.jetbrains.php.refactoring.PhpNamingStyle;
 import com.jetbrains.php.refactoring.PhpRefactoringUtil;
 import com.jetbrains.php.refactoring.changeSignature.PhpChangeSignatureProcessor;
 import com.jetbrains.php.refactoring.changeSignature.PhpParameterInfo;
@@ -83,8 +85,10 @@ public class ServicePropertyInsertUtil {
         Set<String> endingMatches = new HashSet<>();
         List<String> nameParts = PhpNameUtil.splitName(classPropertyNameForEndingMatch);
         if (nameParts.size() > 2) {
-            PhpCodeStyleSettings settings = CodeStyle.getCustomSettings(PhpPsiElementFactory.createPsiFileFromText(project, "<?php"), PhpCodeStyleSettings.class);
-            endingMatches.addAll(PhpNameStyle.DECAPITALIZE.withStyle(settings.VARIABLE_NAMING_STYLE).generateNames(nameParts)
+            PhpNamingStyle namingStyle = CodeStyle.getSettings(project)
+                .getValues(PhpLanguage.INSTANCE)
+                .get(PhpCodeStyle.VARIABLE_NAMING_STYLE);
+            endingMatches.addAll(PhpNameStyle.DECAPITALIZE.withStyle(namingStyle).generateNames(nameParts)
                 .stream()
                 .filter(s -> underscore(s).split("_").length > 2)
                 .collect(Collectors.toSet())
