@@ -1,5 +1,6 @@
 package fr.adrienbrault.idea.symfony2plugin.intentions.php;
 
+import com.jetbrains.php.lang.PhpFileType;
 import com.jetbrains.php.lang.PhpLanguage;
 import com.jetbrains.php.lang.psi.PhpPsiUtil;
 import com.jetbrains.php.lang.psi.elements.ArrayCreationExpression;
@@ -14,13 +15,14 @@ import com.jetbrains.php.lang.psi.elements.PhpPsiElement;
 import com.jetbrains.php.lang.psi.elements.PhpReturn;
 import com.jetbrains.php.lang.psi.elements.StringLiteralExpression;
 import com.jetbrains.php.lang.psi.elements.Variable;
+import consulo.annotation.access.RequiredReadAction;
 import consulo.annotation.component.ExtensionImpl;
-import consulo.codeEditor.Editor;
 import consulo.component.util.Iconable;
 import consulo.document.Document;
 import consulo.language.editor.WriteCommandAction;
-import consulo.language.editor.intention.IntentionMetaData;
-import consulo.language.editor.intention.PsiElementBaseIntentionAction;
+import consulo.language.editor.intention.ElementIntentionTool;
+import consulo.language.editor.intention.IntentionContext;
+import consulo.language.editor.intention.IntentionExample;
 import consulo.language.editor.intention.preview.IntentionPreviewInfo;
 import consulo.language.editor.refactoring.ImportOptimizer;
 import consulo.language.psi.PsiDocumentManager;
@@ -29,6 +31,7 @@ import consulo.language.psi.PsiFile;
 import consulo.language.psi.util.PsiTreeUtil;
 import consulo.localize.LocalizeValue;
 import consulo.project.Project;
+import consulo.symfony2.intention.localize.SymfonyIntentionLocalize;
 import consulo.ui.image.Image;
 import fr.adrienbrault.idea.symfony2plugin.Symfony2ProjectComponent;
 import fr.adrienbrault.idea.symfony2plugin.util.CodeUtil;
@@ -49,15 +52,39 @@ import java.util.Set;
  * @author Daniel Espendiller <daniel@espendiller.net>
  */
 @ExtensionImpl
-@IntentionMetaData(ignoreId = "symfony.TwigExtensionToAttributeIntention", fileExtensions = "php", categories = "Symfony")
-public class TwigExtensionToAttributeIntention extends PsiElementBaseIntentionAction implements Iconable {
+public class TwigExtensionToAttributeIntention extends ElementIntentionTool implements Iconable {
     private static final String ABSTRACT_EXTENSION_FQN = "\\Twig\\Extension\\AbstractExtension";
     private static final String TWIG_FILTER_FQN = "Twig\\Attribute\\AsTwigFilter";
     private static final String TWIG_FUNCTION_FQN = "Twig\\Attribute\\AsTwigFunction";
     private static final String TWIG_TEST_FQN = "Twig\\Attribute\\AsTwigTest";
 
     @Override
-    public void invoke(Project project, Editor editor, PsiElement psiElement) {
+    public String getId() {
+        return "symfony.TwigExtensionToAttributeIntention";
+    }
+
+    @Override
+    public LocalizeValue[] getGroupPath() {
+        return new LocalizeValue[]{SymfonyIntentionLocalize.groupSymfony()};
+    }
+
+    @Override
+    public LocalizeValue getDescription() {
+        return SymfonyIntentionLocalize.twigExtensionToAttributeDescription();
+    }
+
+    @Override
+    public List<IntentionExample> getExamples() {
+        return List.of(new IntentionExample(
+            PhpFileType.INSTANCE,
+            SymfonyIntentionLocalize.twigExtensionToAttributeBefore(),
+            SymfonyIntentionLocalize.twigExtensionToAttributeAfter()
+        ));
+    }
+
+    @Override
+    protected void applyFix(IntentionContext context, PsiElement psiElement) {
+        Project project = context.project();
         PhpClass phpClass = getTwigExtensionClass(project, psiElement);
         if (phpClass == null) {
             return;
@@ -79,26 +106,28 @@ public class TwigExtensionToAttributeIntention extends PsiElementBaseIntentionAc
     }
 
     @Override
-    public IntentionPreviewInfo generatePreview(Project project, Editor editor, PsiFile psiFile) {
+    protected IntentionPreviewInfo generatePreview(IntentionContext previewContext) {
         return IntentionPreviewInfo.EMPTY;
     }
 
     @Override
-    public boolean isAvailable(Project project, Editor editor, PsiElement psiElement) {
+    @RequiredReadAction
+    protected @Nullable LocalizeValue getFixName(IntentionContext context, PsiElement psiElement) {
+        Project project = context.project();
         if (!psiElement.getLanguage().isKindOf(PhpLanguage.INSTANCE)) {
-            return false;
+            return null;
         }
 
         if (!Symfony2ProjectComponent.isEnabled(project)) {
-            return false;
+            return null;
         }
 
         PhpClass phpClass = getTwigExtensionClass(project, psiElement);
         if (phpClass == null) {
-            return false;
+            return null;
         }
 
-        return hasAnyTransformableMethods(phpClass);
+        return hasAnyTransformableMethods(phpClass) ? getName() : null;
     }
 
     /**
@@ -149,8 +178,8 @@ public class TwigExtensionToAttributeIntention extends PsiElementBaseIntentionAc
     }
 
     @Override
-    public LocalizeValue getText() {
-        return LocalizeValue.localizeTODO("Migrate to TwigExtension attributes");
+    public LocalizeValue getName() {
+        return SymfonyIntentionLocalize.twigExtensionToAttributeName();
     }
 
     @Override

@@ -2,7 +2,8 @@ package fr.adrienbrault.idea.symfony2plugin.translation;
 
 import consulo.application.Application;
 import consulo.codeEditor.Editor;
-import consulo.language.editor.inspection.IntentionAndQuickFixAction;
+import consulo.language.editor.inspection.LocalQuickFix;
+import consulo.language.editor.inspection.ProblemDescriptor;
 import consulo.language.editor.intention.preview.IntentionPreviewInfo;
 import consulo.language.editor.ui.navigation.PsiTargetNavigationService;
 import consulo.language.psi.PsiFile;
@@ -18,7 +19,6 @@ import fr.adrienbrault.idea.symfony2plugin.util.IdeHelper;
 import fr.adrienbrault.idea.symfony2plugin.util.ProjectUtil;
 import org.apache.commons.lang3.StringUtils;
 import org.jetbrains.yaml.psi.YAMLFile;
-import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -27,7 +27,7 @@ import java.util.List;
 /**
  * @author Daniel Espendiller <daniel@espendiller.net>
  */
-public class TranslationKeyIntentionAndQuickFixAction extends IntentionAndQuickFixAction {
+public class TranslationKeyIntentionAndQuickFixAction implements LocalQuickFix {
     private final String key;
 
     private final String domain;
@@ -62,7 +62,8 @@ public class TranslationKeyIntentionAndQuickFixAction extends IntentionAndQuickF
     }
 
     @Override
-    public void applyFix(Project project, PsiFile psiFile, @Nullable Editor editor) {
+    public void applyFix(Project project, ProblemDescriptor descriptor) {
+        Editor editor = descriptor.getEditor();
         if(editor == null) {
             return;
         }
@@ -109,7 +110,7 @@ public class TranslationKeyIntentionAndQuickFixAction extends IntentionAndQuickF
     }
 
     @Override
-    public IntentionPreviewInfo generatePreview(Project project, Editor editor, PsiFile psiFile) {
+    public IntentionPreviewInfo generatePreview(Project project, ProblemDescriptor previewDescriptor) {
         return IntentionPreviewInfo.EMPTY;
     }
 

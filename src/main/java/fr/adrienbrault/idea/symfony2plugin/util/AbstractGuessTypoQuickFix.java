@@ -7,7 +7,7 @@ import com.jetbrains.twig.elements.TwigElementFactory;
 import consulo.application.ApplicationManager;
 import consulo.codeEditor.Editor;
 import consulo.language.editor.WriteCommandAction;
-import consulo.language.editor.inspection.IntentionAndQuickFixAction;
+import consulo.language.editor.inspection.LocalQuickFix;
 import consulo.language.editor.inspection.ProblemDescriptor;
 import consulo.language.editor.intention.preview.IntentionPreviewInfo;
 import consulo.language.psi.PsiElement;
@@ -15,7 +15,6 @@ import consulo.language.psi.PsiFile;
 import consulo.localize.LocalizeValue;
 import consulo.project.Project;
 import consulo.ui.ex.popup.JBPopupFactory;
-import org.jspecify.annotations.Nullable;
 
 import java.util.List;
 import java.util.function.Consumer;
@@ -23,7 +22,7 @@ import java.util.function.Consumer;
 /**
  * @author Daniel Espendiller <daniel@espendiller.net>
  */
-abstract public class AbstractGuessTypoQuickFix extends IntentionAndQuickFixAction {
+abstract public class AbstractGuessTypoQuickFix implements LocalQuickFix {
 
     /**
      * Short label for this suggestion type, e.g. "Route", "Template", "Translation Key".
@@ -42,7 +41,9 @@ abstract public class AbstractGuessTypoQuickFix extends IntentionAndQuickFixActi
     }
 
     @Override
-    public void applyFix(Project project, PsiFile psiFile, @Nullable Editor editor) {
+    public void applyFix(Project project, ProblemDescriptor descriptor) {
+        Editor editor = descriptor.getEditor();
+        PsiFile psiFile = descriptor.getFile();
         if (editor == null) {
             return;
         }
@@ -99,11 +100,6 @@ abstract public class AbstractGuessTypoQuickFix extends IntentionAndQuickFixActi
             .setTitle("Symfony: " + getSuggestionLabel() + " Suggestions")
             .setItemChosenCallback(suggestionSelected)
             .createPopup());
-    }
-
-    @Override
-    public IntentionPreviewInfo generatePreview(Project project, Editor editor, PsiFile psiFile) {
-        return IntentionPreviewInfo.EMPTY;
     }
 
     @Override

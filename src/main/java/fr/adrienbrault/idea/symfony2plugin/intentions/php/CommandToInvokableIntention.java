@@ -1,26 +1,27 @@
 package fr.adrienbrault.idea.symfony2plugin.intentions.php;
 
+import com.jetbrains.php.lang.PhpFileType;
 import com.jetbrains.php.lang.PhpLanguage;
 import com.jetbrains.php.lang.psi.PhpPsiElementFactory;
 import com.jetbrains.php.lang.psi.elements.AssignmentExpression;
-import com.jetbrains.php.lang.psi.elements.ClassReference;
-import com.jetbrains.php.lang.psi.elements.PhpExpression;
 import com.jetbrains.php.lang.psi.elements.GroupStatement;
 import com.jetbrains.php.lang.psi.elements.Method;
 import com.jetbrains.php.lang.psi.elements.MethodReference;
 import com.jetbrains.php.lang.psi.elements.Parameter;
 import com.jetbrains.php.lang.psi.elements.PhpClass;
+import com.jetbrains.php.lang.psi.elements.PhpExpression;
 import com.jetbrains.php.lang.psi.elements.PhpPsiElement;
 import com.jetbrains.php.lang.psi.elements.Statement;
 import com.jetbrains.php.lang.psi.elements.UnaryExpression;
 import com.jetbrains.php.lang.psi.elements.Variable;
+import consulo.annotation.access.RequiredReadAction;
 import consulo.annotation.component.ExtensionImpl;
-import consulo.codeEditor.Editor;
 import consulo.component.util.Iconable;
 import consulo.document.Document;
 import consulo.language.codeStyle.CodeStyleManager;
-import consulo.language.editor.intention.IntentionMetaData;
-import consulo.language.editor.intention.PsiElementBaseIntentionAction;
+import consulo.language.editor.intention.ElementIntentionTool;
+import consulo.language.editor.intention.IntentionContext;
+import consulo.language.editor.intention.IntentionExample;
 import consulo.language.editor.intention.preview.IntentionPreviewInfo;
 import consulo.language.editor.refactoring.ImportOptimizer;
 import consulo.language.psi.PsiDocumentManager;
@@ -30,6 +31,7 @@ import consulo.language.psi.util.PsiTreeUtil;
 import consulo.language.util.IncorrectOperationException;
 import consulo.localize.LocalizeValue;
 import consulo.project.Project;
+import consulo.symfony2.intention.localize.SymfonyIntentionLocalize;
 import consulo.ui.image.Image;
 import fr.adrienbrault.idea.symfony2plugin.Symfony2ProjectComponent;
 import fr.adrienbrault.idea.symfony2plugin.util.CodeUtil;
@@ -55,10 +57,34 @@ import java.util.regex.Pattern;
  * @author Daniel Espendiller <daniel@espendiller.net>
  */
 @ExtensionImpl
-@IntentionMetaData(ignoreId = "symfony.CommandToInvokableIntention", fileExtensions = "php", categories = "Symfony")
-public class CommandToInvokableIntention extends PsiElementBaseIntentionAction implements Iconable {
+public class CommandToInvokableIntention extends ElementIntentionTool implements Iconable {
     @Override
-    public void invoke(Project project, Editor editor, PsiElement psiElement) {
+    public String getId() {
+        return "symfony.CommandToInvokableIntention";
+    }
+
+    @Override
+    public LocalizeValue[] getGroupPath() {
+        return new LocalizeValue[]{SymfonyIntentionLocalize.groupSymfony()};
+    }
+
+    @Override
+    public LocalizeValue getDescription() {
+        return SymfonyIntentionLocalize.commandToInvokableDescription();
+    }
+
+    @Override
+    public List<IntentionExample> getExamples() {
+        return List.of(new IntentionExample(
+            PhpFileType.INSTANCE,
+            SymfonyIntentionLocalize.commandToInvokableBefore(),
+            SymfonyIntentionLocalize.commandToInvokableAfter()
+        ));
+    }
+
+    @Override
+    protected void applyFix(IntentionContext context, PsiElement psiElement) {
+        Project project = context.project();
         PhpClass phpClass = PsiTreeUtil.getParentOfType(psiElement, PhpClass.class);
         if (phpClass == null) {
             return;
@@ -96,7 +122,7 @@ public class CommandToInvokableIntention extends PsiElementBaseIntentionAction i
     }
 
     @Override
-    public IntentionPreviewInfo generatePreview(Project project, Editor editor, PsiFile psiFile) {
+    protected IntentionPreviewInfo generatePreview(IntentionContext previewContext) {
         return IntentionPreviewInfo.EMPTY;
     }
 
@@ -169,44 +195,46 @@ public class CommandToInvokableIntention extends PsiElementBaseIntentionAction i
     }
 
     @Override
-    public boolean isAvailable(Project project, Editor editor, PsiElement psiElement) {
+    @RequiredReadAction
+    protected @Nullable LocalizeValue getFixName(IntentionContext context, PsiElement psiElement) {
+        Project project = context.project();
         if (!psiElement.getLanguage().isKindOf(PhpLanguage.INSTANCE)) {
-            return false;
+            return null;
         }
 
         if (!Symfony2ProjectComponent.isEnabled(project)) {
-            return false;
+            return null;
         }
 
         PhpClass phpClass = PsiTreeUtil.getParentOfType(psiElement, PhpClass.class);
         if (phpClass == null) {
-            return false;
+            return null;
         }
 
         // Check if class extends Command
         if (!PhpElementsUtil.isInstanceOf(phpClass, "\\Symfony\\Component\\Console\\Command\\Command")) {
-            return false;
+            return null;
         }
 
         // check if feature exists
         if (!PhpElementsUtil.hasClassOrInterface(project, "\\Symfony\\Component\\Console\\Command\\InvokableCommand")) {
-            return false;
+            return null;
         }
 
         // Check if execute method exists
         Method executeMethod = phpClass.findOwnMethodByName("execute");
         if (executeMethod == null) {
-            return false;
+            return null;
         }
 
         // Check if __invoke doesn't already exist
         Method invokeMethod = phpClass.findOwnMethodByName("__invoke");
-        return invokeMethod == null;
+        return invokeMethod == null ? getName() : null;
     }
 
     @Override
-    public LocalizeValue getText() {
-        return LocalizeValue.localizeTODO("Symfony: Migrate to invokable command");
+    public LocalizeValue getName() {
+        return SymfonyIntentionLocalize.commandToInvokableName();
     }
 
     @Override

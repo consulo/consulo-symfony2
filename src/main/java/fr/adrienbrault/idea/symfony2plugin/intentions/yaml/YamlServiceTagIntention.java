@@ -1,15 +1,18 @@
 package fr.adrienbrault.idea.symfony2plugin.intentions.yaml;
 
 import com.jetbrains.php.lang.psi.elements.PhpClass;
+import consulo.annotation.access.RequiredReadAction;
 import consulo.annotation.component.ExtensionImpl;
 import consulo.codeEditor.Editor;
 import consulo.document.Document;
-import consulo.language.editor.intention.IntentionMetaData;
-import consulo.language.editor.intention.PsiElementBaseIntentionAction;
+import consulo.language.editor.intention.ElementIntentionTool;
+import consulo.language.editor.intention.IntentionContext;
+import consulo.language.editor.intention.IntentionExample;
 import consulo.language.psi.PsiDocumentManager;
 import consulo.language.psi.PsiElement;
 import consulo.localize.LocalizeValue;
 import consulo.project.Project;
+import consulo.symfony2.intention.localize.SymfonyIntentionLocalize;
 import consulo.util.lang.Pair;
 import consulo.util.lang.StringUtil;
 import fr.adrienbrault.idea.symfony2plugin.Symfony2ProjectComponent;
@@ -37,23 +40,49 @@ import java.util.Set;
  * @author Daniel Espendiller <daniel@espendiller.net>
  */
 @ExtensionImpl
-@IntentionMetaData(ignoreId = "symfony.YamlServiceTagIntention", fileExtensions = "yaml", categories = "Symfony")
-public class YamlServiceTagIntention extends PsiElementBaseIntentionAction {
+public class YamlServiceTagIntention extends ElementIntentionTool {
     @Override
-    public boolean isAvailable(Project project, Editor editor, PsiElement psiElement) {
-        if (!psiElement.getLanguage().isKindOf(YAMLLanguage.INSTANCE)) {
-            return false;
-        }
-
-        if (psiElement.getContainingFile().getFileType() != YAMLFileType.YML || !Symfony2ProjectComponent.isEnabled(psiElement.getProject())) {
-            return false;
-        }
-
-        return YamlHelper.findServiceInContext(psiElement) != null;
+    public String getId() {
+        return "symfony.YamlServiceTagIntention";
     }
 
     @Override
-    public void invoke(Project project, Editor editor, PsiElement psiElement) {
+    public LocalizeValue[] getGroupPath() {
+        return new LocalizeValue[]{SymfonyIntentionLocalize.groupSymfony()};
+    }
+
+    @Override
+    public LocalizeValue getDescription() {
+        return SymfonyIntentionLocalize.yamlServiceTagDescription();
+    }
+
+    @Override
+    public List<IntentionExample> getExamples() {
+        return List.of(new IntentionExample(
+            YAMLFileType.YML,
+            SymfonyIntentionLocalize.yamlServiceTagBefore(),
+            SymfonyIntentionLocalize.yamlServiceTagAfter()
+        ));
+    }
+
+    @Override
+    @RequiredReadAction
+    protected @Nullable LocalizeValue getFixName(IntentionContext context, PsiElement psiElement) {
+        if (!psiElement.getLanguage().isKindOf(YAMLLanguage.INSTANCE)) {
+            return null;
+        }
+
+        if (psiElement.getContainingFile().getFileType() != YAMLFileType.YML || !Symfony2ProjectComponent.isEnabled(psiElement.getProject())) {
+            return null;
+        }
+
+        return YamlHelper.findServiceInContext(psiElement) != null ? getName() : null;
+    }
+
+    @Override
+    protected void applyFix(IntentionContext context, PsiElement psiElement) {
+        Project project = context.project();
+        Editor editor = context.editor();
         YAMLKeyValue serviceKeyValue = YamlHelper.findServiceInContext(psiElement);
         if (serviceKeyValue == null) {
             return;
@@ -136,8 +165,8 @@ public class YamlServiceTagIntention extends PsiElementBaseIntentionAction {
     }
 
     @Override
-    public LocalizeValue getText() {
-        return LocalizeValue.localizeTODO("Symfony: Add Tags");
+    public LocalizeValue getName() {
+        return SymfonyIntentionLocalize.yamlServiceTagName();
     }
 
     private static @Nullable Pair<PhpClass, Set<String>> collectServiceTags(Project project, YAMLKeyValue serviceKeyValue) {

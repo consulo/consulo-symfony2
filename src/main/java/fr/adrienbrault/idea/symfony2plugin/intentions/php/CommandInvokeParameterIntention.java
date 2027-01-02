@@ -1,25 +1,29 @@
 package fr.adrienbrault.idea.symfony2plugin.intentions.php;
 
+import com.jetbrains.php.lang.PhpFileType;
 import com.jetbrains.php.lang.PhpLanguage;
 import com.jetbrains.php.lang.psi.elements.Method;
 import com.jetbrains.php.lang.psi.elements.PhpClass;
+import consulo.annotation.access.RequiredReadAction;
 import consulo.annotation.component.ExtensionImpl;
 import consulo.codeEditor.Editor;
 import consulo.component.util.Iconable;
 import consulo.language.editor.WriteCommandAction;
-import consulo.language.editor.intention.IntentionMetaData;
-import consulo.language.editor.intention.PsiElementBaseIntentionAction;
+import consulo.language.editor.intention.ElementIntentionTool;
+import consulo.language.editor.intention.IntentionContext;
+import consulo.language.editor.intention.IntentionExample;
 import consulo.language.editor.intention.preview.IntentionPreviewInfo;
 import consulo.language.psi.PsiElement;
-import consulo.language.psi.PsiFile;
 import consulo.language.psi.util.PsiTreeUtil;
 import consulo.localize.LocalizeValue;
 import consulo.project.Project;
+import consulo.symfony2.intention.localize.SymfonyIntentionLocalize;
 import consulo.ui.ex.popup.JBPopupFactory;
 import consulo.ui.image.Image;
 import fr.adrienbrault.idea.symfony2plugin.Symfony2ProjectComponent;
 import fr.adrienbrault.idea.symfony2plugin.util.PhpElementsUtil;
 import icons.SymfonyIcons;
+import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -32,10 +36,35 @@ import java.util.Map;
  * @author Daniel Espendiller <daniel@espendiller.net>
  */
 @ExtensionImpl
-@IntentionMetaData(ignoreId = "symfony.CommandInvokeParameterIntention", fileExtensions = "php", categories = "Symfony")
-public class CommandInvokeParameterIntention extends PsiElementBaseIntentionAction implements Iconable {
+public class CommandInvokeParameterIntention extends ElementIntentionTool implements Iconable {
     @Override
-    public void invoke(Project project, Editor editor, PsiElement psiElement) {
+    public String getId() {
+        return "symfony.CommandInvokeParameterIntention";
+    }
+
+    @Override
+    public LocalizeValue[] getGroupPath() {
+        return new LocalizeValue[]{SymfonyIntentionLocalize.groupSymfony()};
+    }
+
+    @Override
+    public LocalizeValue getDescription() {
+        return SymfonyIntentionLocalize.commandInvokeParameterDescription();
+    }
+
+    @Override
+    public List<IntentionExample> getExamples() {
+        return List.of(new IntentionExample(
+            PhpFileType.INSTANCE,
+            SymfonyIntentionLocalize.commandInvokeParameterBefore(),
+            SymfonyIntentionLocalize.commandInvokeParameterAfter()
+        ));
+    }
+
+    @Override
+    protected void applyFix(IntentionContext context, PsiElement psiElement) {
+        Project project = context.project();
+        Editor editor = context.editor();
         PhpClass phpClass = PsiTreeUtil.getParentOfType(psiElement, PhpClass.class);
         if (phpClass == null) {
             return;
@@ -77,44 +106,46 @@ public class CommandInvokeParameterIntention extends PsiElementBaseIntentionActi
     }
 
     @Override
-    public IntentionPreviewInfo generatePreview(Project project, Editor editor, PsiFile psiFile) {
+    protected IntentionPreviewInfo generatePreview(IntentionContext previewContext) {
         return IntentionPreviewInfo.EMPTY;
     }
 
     @Override
-    public boolean isAvailable(Project project, Editor editor, PsiElement psiElement) {
+    @RequiredReadAction
+    protected @Nullable LocalizeValue getFixName(IntentionContext context, PsiElement psiElement) {
+        Project project = context.project();
         if (!psiElement.getLanguage().isKindOf(PhpLanguage.INSTANCE)) {
-            return false;
+            return null;
         }
 
         if (!Symfony2ProjectComponent.isEnabled(project)) {
-            return false;
+            return null;
         }
 
         PhpClass phpClass = PsiTreeUtil.getParentOfType(psiElement, PhpClass.class);
         if (phpClass == null) {
-            return false;
+            return null;
         }
 
         if (phpClass.getAttributes(CommandInvokeParameterIntentionKt.AS_COMMAND_ATTRIBUTE).isEmpty()) {
-            return false;
+            return null;
         }
 
         if (PhpElementsUtil.isInstanceOf(phpClass, "\\Symfony\\Component\\Console\\Command\\Command")) {
-            return false;
+            return null;
         }
 
         Method invokeMethod = phpClass.findOwnMethodByName("__invoke");
         if (invokeMethod == null) {
-            return false;
+            return null;
         }
 
-        return !CommandInvokeParameterIntentionKt.getAvailableCommandParameterFqns(invokeMethod).isEmpty();
+        return !CommandInvokeParameterIntentionKt.getAvailableCommandParameterFqns(invokeMethod).isEmpty() ? getName() : null;
     }
 
     @Override
-    public LocalizeValue getText() {
-        return LocalizeValue.localizeTODO("Symfony: Add parameter to __invoke");
+    public LocalizeValue getName() {
+        return SymfonyIntentionLocalize.commandInvokeParameterName();
     }
 
     @Override

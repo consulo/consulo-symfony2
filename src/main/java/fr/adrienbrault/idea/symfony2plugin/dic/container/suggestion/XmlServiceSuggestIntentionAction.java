@@ -2,7 +2,8 @@ package fr.adrienbrault.idea.symfony2plugin.dic.container.suggestion;
 
 import com.jetbrains.php.lang.psi.elements.PhpClass;
 import consulo.codeEditor.Editor;
-import consulo.language.editor.inspection.LocalQuickFixAndIntentionActionOnPsiElement;
+import consulo.language.editor.inspection.EditorQuickFixOnPsiElement;
+import consulo.language.editor.inspection.ProblemDescriptor;
 import consulo.language.editor.intention.preview.IntentionPreviewInfo;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
@@ -18,14 +19,13 @@ import fr.adrienbrault.idea.symfony2plugin.stubs.ContainerCollectionResolver;
 import fr.adrienbrault.idea.symfony2plugin.util.IdeHelper;
 import fr.adrienbrault.idea.symfony2plugin.util.PhpElementsUtil;
 import fr.adrienbrault.idea.symfony2plugin.util.dict.ServiceUtil;
-import org.jspecify.annotations.Nullable;
 
 import java.util.Collection;
 
 /**
  * @author Daniel Espendiller <daniel@espendiller.net>
  */
-public class XmlServiceSuggestIntentionAction extends LocalQuickFixAndIntentionActionOnPsiElement {
+public class XmlServiceSuggestIntentionAction extends EditorQuickFixOnPsiElement {
     private final String expectedClass;
 
     public XmlServiceSuggestIntentionAction(String expectedClass, PsiElement target) {
@@ -39,7 +39,7 @@ public class XmlServiceSuggestIntentionAction extends LocalQuickFixAndIntentionA
     }
 
     @Override
-    public void invoke(Project project, PsiFile psiFile, @Nullable Editor editor, PsiElement psiElement, PsiElement psiElement1) {
+    public void invoke(Project project, PsiFile psiFile, Editor editor, PsiElement psiElement, PsiElement psiElement1) {
         if(editor == null) {
             return;
         }
@@ -68,7 +68,7 @@ public class XmlServiceSuggestIntentionAction extends LocalQuickFixAndIntentionA
     }
 
     @Override
-    public IntentionPreviewInfo generatePreview(Project project, Editor editor, PsiFile psiFile) {
+    public IntentionPreviewInfo generatePreview(Project project, ProblemDescriptor previewDescriptor) {
         return IntentionPreviewInfo.EMPTY;
     }
 }

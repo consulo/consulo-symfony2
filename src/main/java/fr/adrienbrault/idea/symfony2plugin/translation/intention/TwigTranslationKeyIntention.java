@@ -1,10 +1,13 @@
 package fr.adrienbrault.idea.symfony2plugin.translation.intention;
 
+import com.jetbrains.twig.TwigFileType;
 import com.jetbrains.twig.TwigLanguage;
+import consulo.annotation.access.RequiredReadAction;
 import consulo.annotation.component.ExtensionImpl;
 import consulo.codeEditor.Editor;
-import consulo.language.editor.intention.IntentionMetaData;
-import consulo.language.editor.intention.PsiElementBaseIntentionAction;
+import consulo.language.editor.intention.ElementIntentionTool;
+import consulo.language.editor.intention.IntentionContext;
+import consulo.language.editor.intention.IntentionExample;
 import consulo.language.editor.intention.preview.IntentionPreviewInfo;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
@@ -12,6 +15,7 @@ import consulo.language.psi.scope.GlobalSearchScope;
 import consulo.language.psi.stub.FileBasedIndex;
 import consulo.localize.LocalizeValue;
 import consulo.project.Project;
+import consulo.symfony2.intention.localize.SymfonyIntentionLocalize;
 import consulo.util.lang.Pair;
 import fr.adrienbrault.idea.symfony2plugin.stubs.indexes.TranslationStubIndex;
 import fr.adrienbrault.idea.symfony2plugin.templating.TwigPattern;
@@ -30,36 +34,63 @@ import java.util.stream.Collectors;
  * @author Daniel Espendiller <daniel@espendiller.net>
  */
 @ExtensionImpl
-@IntentionMetaData(ignoreId = "symfony.TwigTranslationKeyIntention", fileExtensions = {"twig", "yaml"}, categories = "Symfony")
-public final class TwigTranslationKeyIntention extends PsiElementBaseIntentionAction {
+public final class TwigTranslationKeyIntention extends ElementIntentionTool {
     @Override
-    public void invoke(Project project, @Nullable Editor editor, PsiElement psiElement) {
+    public String getId() {
+        return "symfony.TwigTranslationKeyIntention";
+    }
+
+    @Override
+    public LocalizeValue[] getGroupPath() {
+        return new LocalizeValue[]{SymfonyIntentionLocalize.groupSymfony()};
+    }
+
+    @Override
+    public LocalizeValue getDescription() {
+        return SymfonyIntentionLocalize.twigTranslationKeyDescription();
+    }
+
+    @Override
+    public List<IntentionExample> getExamples() {
+        return List.of(new IntentionExample(
+            TwigFileType.INSTANCE,
+            SymfonyIntentionLocalize.twigTranslationKeyBefore(),
+            SymfonyIntentionLocalize.twigTranslationKeyAfter()
+        ));
+    }
+
+    @Override
+    protected void applyFix(IntentionContext context, PsiElement psiElement) {
+        Project project = context.project();
+        Editor editor = context.editor();
         Pair<String, String> pair = getKeyAndDomain(psiElement);
         if (pair == null) {
             return;
         }
 
-        new TranslationKeyIntentionAndQuickFixAction(pair.getFirst(), pair.getSecond(), new MyKeyDomainNotExistingCollector())
-            .invoke(project, editor, psiElement.getContainingFile());
+        TranslationKeyIntentionAndQuickFixAction fix =
+            new TranslationKeyIntentionAndQuickFixAction(pair.getFirst(), pair.getSecond(), new MyKeyDomainNotExistingCollector());
+        fix.applyFix(project, IntentionContext.of(project, editor, psiElement.getContainingFile()).createDescriptor(fix));
     }
 
     @Override
-    public IntentionPreviewInfo generatePreview(Project project, Editor editor, PsiFile psiFile) {
+    protected IntentionPreviewInfo generatePreview(IntentionContext previewContext) {
         return IntentionPreviewInfo.EMPTY;
     }
 
     @Override
-    public boolean isAvailable(Project project, @Nullable Editor editor, PsiElement psiElement) {
+    @RequiredReadAction
+    protected @Nullable LocalizeValue getFixName(IntentionContext context, PsiElement psiElement) {
         if (!psiElement.getLanguage().isKindOf(TwigLanguage.INSTANCE)) {
-            return false;
+            return null;
         }
 
-        return getKeyAndDomain(psiElement) != null;
+        return getKeyAndDomain(psiElement) != null ? getName() : null;
     }
 
     @Override
-    public LocalizeValue getText() {
-        return LocalizeValue.localizeTODO("Symfony: create translation key");
+    public LocalizeValue getName() {
+        return SymfonyIntentionLocalize.twigTranslationKeyName();
     }
 
     private @Nullable Pair<String, String> getKeyAndDomain(PsiElement psiElement) {

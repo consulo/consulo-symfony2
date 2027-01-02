@@ -1,20 +1,22 @@
 package fr.adrienbrault.idea.symfony2plugin.dic.intention;
 
 import com.jetbrains.php.PhpIndex;
+import com.jetbrains.php.lang.PhpFileType;
 import com.jetbrains.php.lang.PhpLanguage;
-import com.jetbrains.php.lang.psi.elements.PhpExpression;
 import com.jetbrains.php.lang.psi.elements.FieldReference;
 import com.jetbrains.php.lang.psi.elements.MethodReference;
 import com.jetbrains.php.lang.psi.elements.PhpClass;
+import com.jetbrains.php.lang.psi.elements.PhpExpression;
+import consulo.annotation.access.RequiredReadAction;
 import consulo.annotation.component.ExtensionImpl;
 import consulo.codeEditor.CaretModel;
 import consulo.codeEditor.Editor;
 import consulo.component.util.Iconable;
 import consulo.language.editor.WriteCommandAction;
-import consulo.language.editor.inspection.IntentionAndQuickFixAction;
-import consulo.language.editor.inspection.ProblemDescriptor;
 import consulo.language.editor.intention.HighPriorityAction;
-import consulo.language.editor.intention.IntentionMetaData;
+import consulo.language.editor.intention.IntentionContext;
+import consulo.language.editor.intention.IntentionExample;
+import consulo.language.editor.intention.SingleFixIntentionTool;
 import consulo.language.editor.intention.preview.IntentionPreviewInfo;
 import consulo.language.icon.IconDescriptorUpdaters;
 import consulo.language.psi.PsiElement;
@@ -22,6 +24,7 @@ import consulo.language.psi.PsiFile;
 import consulo.language.psi.util.PsiTreeUtil;
 import consulo.localize.LocalizeValue;
 import consulo.project.Project;
+import consulo.symfony2.intention.localize.SymfonyIntentionLocalize;
 import consulo.ui.ex.popup.BaseListPopupStep;
 import consulo.ui.ex.popup.JBPopupFactory;
 import consulo.ui.ex.popup.ListPopup;
@@ -40,22 +43,48 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 @ExtensionImpl
-@IntentionMetaData(ignoreId = "symfony.PhpPropertyArgumentIntention", fileExtensions = "php", categories = "Symfony")
-public class PhpPropertyArgumentIntention extends IntentionAndQuickFixAction implements Iconable, HighPriorityAction {
+public class PhpPropertyArgumentIntention extends SingleFixIntentionTool implements Iconable, HighPriorityAction {
+    @Override
+    public String getId() {
+        return "symfony.PhpPropertyArgumentIntention";
+    }
+
+    @Override
+    public LocalizeValue[] getGroupPath() {
+        return new LocalizeValue[]{SymfonyIntentionLocalize.groupSymfony()};
+    }
+
+    @Override
+    public LocalizeValue getDescription() {
+        return SymfonyIntentionLocalize.phpPropertyArgumentDescription();
+    }
+
+    @Override
+    public List<IntentionExample> getExamples() {
+        return List.of(new IntentionExample(
+            PhpFileType.INSTANCE,
+            SymfonyIntentionLocalize.phpPropertyArgumentBefore(),
+            SymfonyIntentionLocalize.phpPropertyArgumentAfter()
+        ));
+    }
+
     @Override
     public LocalizeValue getName() {
         return LocalizeValue.localizeTODO("Symfony: Add Property Service");
     }
 
     @Override
-    public boolean isAvailable(Project project, @Nullable Editor editor, PsiFile file) {
+    @RequiredReadAction
+    protected @Nullable LocalizeValue getFixName(IntentionContext context) {
+        Editor editor = context.editor();
+        PsiFile file = context.file();
         if (editor == null) {
-            return false;
+            return null;
         }
 
         PsiElement elementAt = file.findElementAt(editor.getCaretModel().getOffset());
         if (elementAt == null || !elementAt.getLanguage().isKindOf(PhpLanguage.INSTANCE)) {
-            return false;
+            return null;
         }
 
         FieldReference fieldReference = getElement(editor, file);
@@ -67,18 +96,21 @@ public class PhpPropertyArgumentIntention extends IntentionAndQuickFixAction imp
                     PhpClass phpClassScope = PsiTreeUtil.getParentOfType(fieldReference, PhpClass.class);
                     if (phpClassScope != null) {
                         if (phpClassScope.findFieldByName(name, false) == null) {
-                            return ServiceUtil.isPhpClassAService(phpClassScope);
+                            return ServiceUtil.isPhpClassAService(phpClassScope) ? getName() : null;
                         }
                     }
                 }
             }
         }
 
-        return false;
+        return null;
     }
 
     @Override
-    public void applyFix(Project project, PsiFile file, @Nullable Editor editor) {
+    protected void applyFix(IntentionContext context) {
+        Project project = context.project();
+        Editor editor = context.editor();
+        PsiFile file = context.file();
         if (editor == null) {
             return;
         }
@@ -150,12 +182,7 @@ public class PhpPropertyArgumentIntention extends IntentionAndQuickFixAction imp
     }
 
     @Override
-    public IntentionPreviewInfo generatePreview(Project project, Editor editor, PsiFile psiFile) {
-        return IntentionPreviewInfo.EMPTY;
-    }
-
-    @Override
-    public IntentionPreviewInfo generatePreview(Project project, ProblemDescriptor previewDescriptor) {
+    protected IntentionPreviewInfo generatePreview(IntentionContext previewContext) {
         return IntentionPreviewInfo.EMPTY;
     }
 

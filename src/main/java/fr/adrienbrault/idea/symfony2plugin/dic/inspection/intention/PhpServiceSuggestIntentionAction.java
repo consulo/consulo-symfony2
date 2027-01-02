@@ -1,9 +1,9 @@
 package fr.adrienbrault.idea.symfony2plugin.dic.inspection.intention;
 
-import consulo.codeEditor.Editor;
-import consulo.language.psi.PsiElement;
 import com.jetbrains.php.lang.psi.elements.ClassConstantReference;
 import com.jetbrains.php.lang.psi.elements.StringLiteralExpression;
+import consulo.codeEditor.Editor;
+import consulo.language.psi.PsiElement;
 import fr.adrienbrault.idea.symfony2plugin.intentions.ui.ServiceSuggestDialog;
 
 /**

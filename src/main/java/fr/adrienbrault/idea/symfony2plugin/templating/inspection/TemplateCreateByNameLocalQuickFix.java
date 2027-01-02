@@ -4,11 +4,10 @@ import com.jetbrains.twig.TwigFileType;
 import consulo.codeEditor.Editor;
 import consulo.fileEditor.FileEditorManager;
 import consulo.language.editor.WriteCommandAction;
-import consulo.language.editor.inspection.IntentionAndQuickFixAction;
+import consulo.language.editor.inspection.LocalQuickFix;
 import consulo.language.editor.inspection.ProblemDescriptor;
 import consulo.language.editor.intention.HighPriorityAction;
 import consulo.language.editor.intention.preview.IntentionPreviewInfo;
-import consulo.language.psi.PsiFile;
 import consulo.localize.LocalizeValue;
 import consulo.project.Project;
 import consulo.ui.ex.popup.JBPopup;
@@ -18,7 +17,6 @@ import consulo.virtualFileSystem.util.VirtualFileUtil;
 import fr.adrienbrault.idea.symfony2plugin.templating.util.TwigUtil;
 import fr.adrienbrault.idea.symfony2plugin.util.IdeHelper;
 import fr.adrienbrault.idea.symfony2plugin.util.ProjectUtil;
-import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -30,7 +28,7 @@ import java.util.List;
 /**
  * @author Daniel Espendiller <daniel@espendiller.net>
  */
-public class TemplateCreateByNameLocalQuickFix extends IntentionAndQuickFixAction implements HighPriorityAction {
+public class TemplateCreateByNameLocalQuickFix implements LocalQuickFix, HighPriorityAction {
     private final String[] templateNames;
 
     public TemplateCreateByNameLocalQuickFix(String... templateNames) {
@@ -43,13 +41,8 @@ public class TemplateCreateByNameLocalQuickFix extends IntentionAndQuickFixActio
     }
 
     @Override
-    public void applyFix(Project project, PsiFile psiFile, @Nullable Editor editor) {
+    public void applyFix(Project project, ProblemDescriptor descriptor) {
         applyFix(project);
-    }
-
-    @Override
-    public IntentionPreviewInfo generatePreview(Project project, Editor editor, PsiFile psiFile) {
-        return IntentionPreviewInfo.EMPTY;
     }
 
     @Override

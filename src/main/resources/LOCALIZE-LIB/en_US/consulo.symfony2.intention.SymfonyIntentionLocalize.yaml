@@ -1,0 +1,32 @@
+add.route.attribute.name:
+    text: "Symfony: Add Route attribute"
+command.invoke.parameter.name:
+    text: "Symfony: Add parameter to __invoke"
+command.to.invokable.name:
+    text: "Symfony: Migrate to invokable command"
+doctrine.repository.class.constant.name:
+    text: "Doctrine: use class constant"
+form.string.to.class.constant.name:
+    text: "Symfony: use FormType class constant"
+group.symfony:
+    text: Symfony
+php.bundle.compiler.pass.name:
+    text: "Symfony: Create CompilerPass"
+php.service.argument.name:
+    text: "Symfony: Update service arguments"
+php.service.name:
+    text: Generate Symfony service
+route.action.parameter.name:
+    text: "Symfony: Add parameter to route action"
+twig.extension.to.attribute.name:
+    text: Migrate to TwigExtension attributes
+twig.translation.key.name:
+    text: "Symfony: create translation key"
+xml.service.argument.name:
+    text: "Symfony: Add Arguments"
+xml.service.suggest.name:
+    text: "Symfony: Suggest Service"
+xml.service.tag.name:
+    text: "Symfony: Add Tags"
+yaml.service.tag.name:
+    text: "Symfony: Add Tags"
