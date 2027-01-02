@@ -37,8 +37,11 @@ import consulo.language.editor.inspection.LocalInspectionTool;
 import consulo.language.editor.inspection.ProblemDescriptor;
 import consulo.language.editor.inspection.ProblemsHolder;
 import consulo.language.editor.inspection.scheme.InspectionManager;
-import consulo.language.editor.intention.IntentionAction;
+import consulo.language.editor.inspection.QuickFix;
+import consulo.language.editor.intention.IntentionContext;
+import consulo.language.editor.intention.IntentionHolder;
 import consulo.language.editor.intention.IntentionManager;
+import consulo.language.editor.intention.IntentionTool;
 import consulo.language.editor.WriteCommandAction;
 import consulo.language.editor.inspection.InspectionTool;
 import consulo.language.editor.inspection.InspectionToolState;
@@ -595,13 +598,21 @@ public abstract class SymfonyLightCodeInsightFixtureTestCase extends JUnit3Asser
         myFixture.configureByText(fileType, configureByText);
         PsiElement psiElement = elementAtCaret();
         Set<String> items = new HashSet<>();
-        for (IntentionAction intentionAction : IntentionManager.getInstance().getIntentionActions()) {
-            if (!intentionAction.isAvailable(getProject(), myFixture.getEditor(), psiElement.getContainingFile())) {
-                continue;
+        IntentionContext context = IntentionContext.of(getProject(), myFixture.getEditor(), psiElement.getContainingFile());
+        IntentionHolder holder = new IntentionHolder() {
+            @Override
+            public void registerFix(PsiElement element, QuickFix<? super ProblemDescriptor> fix) {
+                items.add(fix.getName().get());
             }
-            String text = intentionAction.getText().get();
-            items.add(text);
-            if (text.equals(intentionText)) {
+
+            @Override
+            public void registerFix(PsiElement element, TextRange rangeInElement, QuickFix<? super ProblemDescriptor> fix) {
+                items.add(fix.getName().get());
+            }
+        };
+        for (IntentionTool intentionTool : IntentionManager.getInstance().getAvailableIntentionTools()) {
+            intentionTool.buildFixes(context, holder);
+            if (items.contains(intentionText)) {
                 return;
             }
         }
